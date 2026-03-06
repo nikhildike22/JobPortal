@@ -17,6 +17,10 @@ const interviewerSchema = new mongoose.Schema({
     minlength: 6
   },
   phone: String,
+  registeredBy: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User'
+  },
   assignedApplications: [{
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Application'

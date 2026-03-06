@@ -19,10 +19,8 @@ mongoose.connect(process.env.MONGODB_URI)
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/jobs', require('./routes/jobs'));
 app.use('/api/applications', require('./routes/applications'));
-app.use('/api/bookmarks', require('./routes/bookmarks'));
-app.use('/api/ratings', require('./routes/ratings'));
 app.use('/api/interviewers', require('./routes/interviewers'));
-app.use('/api/jobseekers', require('./routes/jobSeekers'));
+app.use('/api/notifications', require('./routes/notifications'));
 
 // Serve uploaded files
 app.use('/uploads', express.static('uploads'));

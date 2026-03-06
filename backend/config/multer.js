@@ -21,9 +21,9 @@ const storage = multer.diskStorage({
 
 // Filter files - only allow PDF and DOC
 const fileFilter = (req, file, cb) => {
-  const allowedMimes = ['application/pdf', 'application/msword', 
-                        'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
-  
+  const allowedMimes = ['application/pdf', 'application/msword',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+
   if (allowedMimes.includes(file.mimetype)) {
     cb(null, true);
   } else {

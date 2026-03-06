@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
 import { authAPI } from '../api';
-import '../styles/Profile.css';
+import JobCard from '../components/JobCard';
 
 export default function Profile() {
   const [loading, setLoading] = useState(true);
@@ -11,6 +11,8 @@ export default function Profile() {
   const [success, setSuccess] = useState('');
   const [selectedFile, setSelectedFile] = useState(null);
   const [uploading, setUploading] = useState(false);
+  const [recommendedJobs, setRecommendedJobs] = useState([]);
+  const [loadingRecommended, setLoadingRecommended] = useState(false);
   
   const token = localStorage.getItem('token');
   const userType = localStorage.getItem('userType');
@@ -62,10 +64,30 @@ export default function Profile() {
         companyDescription: response.data.companyDescription || '',
         website: response.data.website || ''
       });
+      if (response.data.skills && response.data.skills.length > 0) {
+        fetchRecommendedJobs(response.data.skills);
+      }
     } catch (err) {
       setError('Failed to load profile');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchRecommendedJobs = async (skills) => {
+    if (userType !== 'jobSeeker') return;
+    try {
+      setLoadingRecommended(true);
+      const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+      const response = await axios.get(`${API_URL}/jobs`, {
+        params: { sortBySkill: 'true' },
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setRecommendedJobs(response.data.slice(0, 6));
+    } catch (err) {
+      console.log('Failed to fetch recommended jobs');
+    } finally {
+      setLoadingRecommended(false);
     }
   };
 
@@ -206,247 +228,311 @@ export default function Profile() {
   };
 
   if (loading) {
-    return <div className="profile-loading">Loading profile...</div>;
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-gray-500">Loading profile...</div>
+      </div>
+    );
   }
 
   return (
-    <div className="profile-container">
-      <div className="profile-card">
-        <h1>Profile Settings</h1>
-        <p className="profile-subtitle">Update your account information</p>
+    <div className="min-h-screen bg-gray-50 py-8">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="bg-white rounded-lg shadow-md p-6 mb-6">
+          <h1 className="text-2xl font-bold text-gray-900">Profile Settings</h1>
+          <p className="text-gray-600">Update your account information</p>
 
-        {error && <div className="error-message">{error}</div>}
-        {success && <div className="success-message">{success}</div>}
-
-        <form onSubmit={handleSubmit} className="profile-form">
-          {/* Basic Information */}
-          <div className="form-section">
-            <h3>Basic Information</h3>
-            
-            <div className="form-group">
-              <label>Full Name *</label>
-              <input
-                type="text"
-                name="name"
-                value={formData.name}
-                onChange={handleChange}
-                required
-              />
+          {error && (
+            <div className="mt-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
+              {error}
             </div>
-
-            <div className="form-group">
-              <label>Email *</label>
-              <input
-                type="email"
-                name="email"
-                value={formData.email}
-                disabled
-                className="disabled-field"
-              />
-              <small>Email cannot be changed</small>
+          )}
+          {success && (
+            <div className="mt-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded">
+              {success}
             </div>
+          )}
 
-            <div className="form-group">
-              <label>Phone Number</label>
-              <input
-                type="tel"
-                name="phone"
-                value={formData.phone}
-                onChange={handleChange}
-                placeholder="Your phone number"
-              />
-            </div>
-
-            <div className="form-group">
-              <label>Location</label>
-              <input
-                type="text"
-                name="location"
-                value={formData.location}
-                onChange={handleChange}
-                placeholder="Your location / City"
-              />
-            </div>
-          </div>
-
-          {/* Job Seeker Information */}
-          {userType === 'jobSeeker' && (
-            <div className="form-section">
-              <h3>Professional Information</h3>
-
-              <div className="form-group">
-                <label>Skills</label>
-                <div className="skill-input-group">
+          <form onSubmit={handleSubmit} className="mt-6 space-y-6">
+            {/* Basic Information */}
+            <div>
+              <h3 className="text-lg font-medium text-gray-900 mb-4">Basic Information</h3>
+              
+              <div className="grid grid-cols-1 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Full Name *</label>
                   <input
                     type="text"
-                    value={skillInput}
-                    onChange={(e) => setSkillInput(e.target.value)}
-                    placeholder="Add a skill (e.g., JavaScript, React)"
-                    onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddSkill())}
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    required
+                    className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
                   />
-                  <button 
-                    type="button" 
-                    onClick={handleAddSkill}
-                    className="add-skill-btn"
-                  >
-                    Add
-                  </button>
                 </div>
-                <div className="skills-list">
-                  {formData.skills.map((skill, index) => (
-                    <div key={index} className="skill-tag">
-                      {skill}
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveSkill(skill)}
-                        className="remove-skill"
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Email *</label>
+                  <input
+                    type="email"
+                    name="email"
+                    value={formData.email}
+                    disabled
+                    className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm bg-gray-100 text-gray-500"
+                  />
+                  <p className="text-xs text-gray-500 mt-1">Email cannot be changed</p>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Phone Number</label>
+                  <input
+                    type="tel"
+                    name="phone"
+                    value={formData.phone}
+                    onChange={handleChange}
+                    className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Location</label>
+                  <input
+                    type="text"
+                    name="location"
+                    value={formData.location}
+                    onChange={handleChange}
+                    className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Job Seeker Information */}
+            {userType === 'jobSeeker' && (
+              <div>
+                <h3 className="text-lg font-medium text-gray-900 mb-4">Professional Information</h3>
+
+                <div className="grid grid-cols-1 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Skills</label>
+                    <div className="flex gap-2 mt-1">
+                      <input
+                        type="text"
+                        value={skillInput}
+                        onChange={(e) => setSkillInput(e.target.value)}
+                        onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddSkill())}
+                        placeholder="Add a skill (e.g., JavaScript)"
+                        className="flex-1 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                      />
+                      <button 
+                        type="button" 
+                        onClick={handleAddSkill}
+                        className="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700"
                       >
-                        ×
+                        Add
                       </button>
                     </div>
-                  ))}
+                    <div className="flex flex-wrap gap-2 mt-2">
+                      {formData.skills.map((skill, index) => (
+                        <span key={index} className="inline-flex items-center px-3 py-1 rounded-full text-sm bg-indigo-100 text-indigo-800">
+                          {skill}
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveSkill(skill)}
+                            className="ml-2 text-indigo-600 hover:text-indigo-800"
+                          >
+                            ×
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Experience</label>
+                    <textarea
+                      name="experience"
+                      value={formData.experience}
+                      onChange={handleChange}
+                      rows="4"
+                      className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                    />
+                  </div>
                 </div>
               </div>
+            )}
 
-              <div className="form-group">
-                <label>Experience</label>
-                <textarea
-                  name="experience"
-                  value={formData.experience}
-                  onChange={handleChange}
-                  placeholder="Describe your work experience"
-                  rows="4"
-                />
+            {/* Employer Information */}
+            {userType === 'employer' && (
+              <div>
+                <h3 className="text-lg font-medium text-gray-900 mb-4">Company Information</h3>
+
+                <div className="grid grid-cols-1 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Company Name</label>
+                    <input
+                      type="text"
+                      name="companyCName"
+                      value={formData.companyCName}
+                      onChange={handleChange}
+                      className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Company Description</label>
+                    <textarea
+                      name="companyDescription"
+                      value={formData.companyDescription}
+                      onChange={handleChange}
+                      rows="4"
+                      className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Website</label>
+                    <input
+                      type="url"
+                      name="website"
+                      value={formData.website}
+                      onChange={handleChange}
+                      className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                    />
+                  </div>
+                </div>
               </div>
-            </div>
-          )}
-
-          {/* Employer Information */}
-          {userType === 'employer' && (
-            <div className="form-section">
-              <h3>Company Information</h3>
-
-              <div className="form-group">
-                <label>Company Name</label>
-                <input
-                  type="text"
-                  name="companyCName"
-                  value={formData.companyCName}
-                  onChange={handleChange}
-                  placeholder="Your company name"
-                />
-              </div>
-
-              <div className="form-group">
-                <label>Company Description</label>
-                <textarea
-                  name="companyDescription"
-                  value={formData.companyDescription}
-                  onChange={handleChange}
-                  placeholder="Tell us about your company"
-                  rows="4"
-                />
-              </div>
-
-              <div className="form-group">
-                <label>Website</label>
-                <input
-                  type="url"
-                  name="website"
-                  value={formData.website}
-                  onChange={handleChange}
-                  placeholder="https://www.company.com"
-                />
-              </div>
-            </div>
-          )}
-
-          <button 
-            type="submit" 
-            disabled={updating}
-            className="submit-btn"
-          >
-            {updating ? 'Updating...' : 'Update Profile'}
-          </button>
-        </form>
-
-        {/* Change Password Section */}
-        <div className="password-section">
-          <h3>Change Password</h3>
-          
-          {passwordError && <div className="error-message">{passwordError}</div>}
-          {passwordSuccess && <div className="success-message">{passwordSuccess}</div>}
-
-          <form onSubmit={handlePasswordSubmit} className="password-form">
-            <div className="form-group">
-              <label>Current Password *</label>
-              <input
-                type="password"
-                name="currentPassword"
-                value={passwordForm.currentPassword}
-                onChange={handlePasswordChange}
-                placeholder="Enter your current password"
-                required
-              />
-            </div>
-
-            <div className="form-group">
-              <label>New Password *</label>
-              <input
-                type="password"
-                name="newPassword"
-                value={passwordForm.newPassword}
-                onChange={handlePasswordChange}
-                placeholder="Enter new password (min 6 characters)"
-                required
-              />
-            </div>
-
-            <div className="form-group">
-              <label>Confirm New Password *</label>
-              <input
-                type="password"
-                name="confirmPassword"
-                value={passwordForm.confirmPassword}
-                onChange={handlePasswordChange}
-                placeholder="Confirm new password"
-                required
-              />
-            </div>
+            )}
 
             <button 
               type="submit" 
-              disabled={changingPassword}
-              className="change-password-btn"
+              disabled={updating}
+              className="w-full bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50"
             >
-              {changingPassword ? 'Changing Password...' : 'Change Password'}
+              {updating ? 'Updating...' : 'Update Profile'}
             </button>
           </form>
-        </div>
 
-        {/* Resume Upload for Job Seekers */}
-        {userType === 'jobSeeker' && (
-          <div className="resume-section">
-            <h3>Upload Resume</h3>
-            <div className="resume-upload">
-              <input
-                id="resume-input"
-                type="file"
-                accept=".pdf,.doc,.docx"
-                onChange={handleFileSelect}
-              />
+          {/* Change Password Section */}
+          <div className="mt-8 pt-6 border-t border-gray-200">
+            <h3 className="text-lg font-medium text-gray-900 mb-4">Change Password</h3>
+            
+            {passwordError && (
+              <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-4">
+                {passwordError}
+              </div>
+            )}
+            {passwordSuccess && (
+              <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded mb-4">
+                {passwordSuccess}
+              </div>
+            )}
+
+            <form onSubmit={handlePasswordSubmit} className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700">Current Password *</label>
+                <input
+                  type="password"
+                  name="currentPassword"
+                  value={passwordForm.currentPassword}
+                  onChange={handlePasswordChange}
+                  required
+                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700">New Password *</label>
+                <input
+                  type="password"
+                  name="newPassword"
+                  value={passwordForm.newPassword}
+                  onChange={handlePasswordChange}
+                  required
+                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700">Confirm New Password *</label>
+                <input
+                  type="password"
+                  name="confirmPassword"
+                  value={passwordForm.confirmPassword}
+                  onChange={handlePasswordChange}
+                  required
+                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                />
+              </div>
+
               <button 
-                type="button"
-                onClick={handleUploadResume}
-                disabled={uploading || !selectedFile}
-                className="upload-btn"
+                type="submit" 
+                disabled={changingPassword}
+                className="w-full bg-gray-800 text-white py-2 px-4 rounded-md hover:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 disabled:opacity-50"
               >
-                {uploading ? 'Uploading...' : 'Upload Resume'}
+                {changingPassword ? 'Changing Password...' : 'Change Password'}
               </button>
-            </div>
-            <small>Accepted formats: PDF, DOC, DOCX (Max 5MB)</small>
+            </form>
           </div>
-        )}
+
+          {/* Resume Upload for Job Seekers */}
+          {userType === 'jobSeeker' && (
+            <div className="mt-8 pt-6 border-t border-gray-200">
+              <h3 className="text-lg font-medium text-gray-900 mb-4">Upload Resume</h3>
+              <div className="flex gap-4">
+                <input
+                  id="resume-input"
+                  type="file"
+                  accept=".pdf,.doc,.docx"
+                  onChange={handleFileSelect}
+                  className="flex-1"
+                />
+                <button 
+                  type="button"
+                  onClick={handleUploadResume}
+                  disabled={uploading || !selectedFile}
+                  className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 disabled:opacity-50"
+                >
+                  {uploading ? 'Uploading...' : 'Upload'}
+                </button>
+              </div>
+              <p className="text-xs text-gray-500 mt-2">Accepted formats: PDF, DOC, DOCX (Max 5MB)</p>
+            </div>
+          )}
+
+          {/* Recommended Jobs for Job Seekers */}
+          {userType === 'jobSeeker' && formData.skills && formData.skills.length > 0 && (
+            <div className="mt-8 pt-6 border-t border-gray-200">
+              <div className="flex justify-between items-center mb-4">
+                <h3 className="text-lg font-medium text-gray-900">
+                  Recommended Jobs Based on Your Skills
+                </h3>
+                <Link 
+                  to="/jobs" 
+                  className="text-sm text-indigo-600 hover:text-indigo-800 font-medium"
+                >
+                  View All Jobs
+                </Link>
+              </div>
+              {loadingRecommended ? (
+                <div className="text-center py-8">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600 mx-auto"></div>
+                  <p className="mt-2 text-gray-500">Finding jobs matching your skills...</p>
+                </div>
+              ) : recommendedJobs.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {recommendedJobs.map(job => (
+                    <JobCard key={job._id} job={job} />
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-8 bg-gray-50 rounded-lg">
+                  <p className="text-gray-500">No matching jobs found. Try updating your skills!</p>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -23,7 +23,6 @@ const applicationSchema = new mongoose.Schema({
   resume: String,
   coverLetter: String,
   phoneNumber: String,
-  email: String,
   interviewer: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Interviewer'

@@ -1,6 +1,7 @@
 const Application = require('../models/Application');
 const Job = require('../models/Job');
 const User = require('../models/User');
+const Notification = require('../models/Notification');
 const { sendApplicationNotification, sendApplicationStatusUpdate } = require('../services/emailService');
 
 // Apply for Job
@@ -122,12 +123,49 @@ exports.updateApplicationStatus = async (req, res) => {
     application.status = status;
     await application.save();
 
+    // Create notification for the applicant
+    const statusTitles = {
+      reviewing: 'Application Under Review',
+      accepted: 'Application Accepted!',
+      rejected: 'Application Update',
+      applied: 'Application Received'
+    };
+
+    const statusMessages = {
+      reviewing: `Your application for ${application.job.title} is now under review.`,
+      accepted: `Congratulations! Your application for ${application.job.title} has been accepted!`,
+      rejected: `Thank you for your interest. Your application for ${application.job.title} was not selected.`,
+      applied: `Your application for ${application.job.title} has been received.`
+    };
+
+    const notificationType = status === 'accepted' ? 'accepted' : status === 'rejected' ? 'rejected' : 'application';
+
+    const notification = new Notification({
+      user: application.applicant._id,
+      type: notificationType,
+      title: statusTitles[status] || 'Application Update',
+      message: statusMessages[status] || `Your application status has been updated to ${status}.`,
+      jobId: application.job._id,
+      jobTitle: application.job.title
+    });
+    await notification.save();
+
     // Send email notification to job seeker
+    let interviewerName = '';
+    if (application.interviewer) {
+      const Interviewer = require('../models/Interviewer');
+      const interviewer = await Interviewer.findById(application.interviewer);
+      if (interviewer) {
+        interviewerName = interviewer.name;
+      }
+    }
+    
     sendApplicationStatusUpdate(
       application.applicant.email,
       application.applicant.name,
       application.job.title,
-      status
+      status,
+      interviewerName
     );
 
     res.json({

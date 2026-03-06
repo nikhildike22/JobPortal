@@ -1,20 +1,29 @@
 const Interviewer = require('../models/Interviewer');
 const Application = require('../models/Application');
+const Notification = require('../models/Notification');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const { sendInterviewerAssignedNotification, sendApplicationStatusUpdate } = require('../services/emailService');
 
 // Register interviewer
 exports.register = async (req, res) => {
   try {
-    const { name, email, password, phone } = req.body;
+    const { name, email, password, phone, registeredBy } = req.body;
     let interviewer = await Interviewer.findOne({ email });
     if (interviewer) {
       return res.status(400).json({ message: 'Interviewer already exists' });
     }
-    interviewer = new Interviewer({ name, email, password, phone });
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(password, salt);
+    interviewer = new Interviewer({ 
+      name, 
+      email, 
+      password: hashedPassword, 
+      phone,
+      registeredBy: registeredBy || req.body.registeredBy
+    });
     await interviewer.save();
-    const token = jwt.sign({ id: interviewer._id, role: 'interviewer' }, process.env.JWT_SECRET, { expiresIn: '30d' });
-    res.status(201).json({ message: 'Interviewer registered', token, interviewer: { id: interviewer._id, name: interviewer.name, email: interviewer.email } });
+    res.status(201).json({ message: 'Interviewer registered', interviewer: { id: interviewer._id, name: interviewer.name, email: interviewer.email } });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
@@ -43,12 +52,45 @@ exports.login = async (req, res) => {
 exports.assignToApplication = async (req, res) => {
   try {
     const { applicationId, interviewerId } = req.body;
-    const application = await Application.findById(applicationId);
+    const application = await Application.findById(applicationId)
+      .populate('applicant')
+      .populate({
+        path: 'job',
+        populate: { path: 'company', select: 'companyCName' }
+      });
+    
     if (!application) return res.status(404).json({ message: 'Application not found' });
+    
+    const interviewer = await Interviewer.findById(interviewerId);
+    if (!interviewer) return res.status(404).json({ message: 'Interviewer not found' });
+    
     application.interviewer = interviewerId;
     application.interviewerDecision = 'pending';
+    application.status = 'reviewing';
     await application.save();
     await Interviewer.findByIdAndUpdate(interviewerId, { $addToSet: { assignedApplications: application._id } });
+    
+    // Create notification for applicant
+    const notification = new Notification({
+      user: application.applicant._id,
+      type: 'interviewer_assigned',
+      title: 'Interviewer Assigned',
+      message: `An interviewer (${interviewer.name}) has been assigned to review your application for ${application.job.title}.`,
+      jobId: application.job._id,
+      jobTitle: application.job.title
+    });
+    await notification.save();
+    
+    // Send notification to applicant
+    if (application.applicant && application.applicant.email) {
+      sendInterviewerAssignedNotification(
+        application.applicant.email,
+        application.applicant.name,
+        application.job.title,
+        interviewer.name
+      );
+    }
+    
     res.json({ message: 'Interviewer assigned to application' });
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -68,17 +110,58 @@ exports.getAssignedApplication = async (req, res) => {
   }
 };
 
+// Get all assigned applications (interviewer only)
+exports.getAllAssignedApplications = async (req, res) => {
+  try {
+    const interviewerId = req.user.id;
+    const applications = await Application.find({ interviewer: interviewerId })
+      .populate('applicant', 'name email phone skills experience location resume resumeUrl')
+      .populate({
+        path: 'job',
+        populate: {
+          path: 'company',
+          select: 'companyCName website location'
+        }
+      })
+      .sort({ appliedDate: -1 });
+    res.json(applications);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
 // Interviewer decision (accept/reject)
 exports.makeDecision = async (req, res) => {
   try {
     const interviewerId = req.user.id;
     const { applicationId, decision } = req.body;
     if (!['accepted', 'rejected'].includes(decision)) return res.status(400).json({ message: 'Invalid decision' });
-    const application = await Application.findOne({ _id: applicationId, interviewer: interviewerId });
+    
+    const application = await Application.findOne({ _id: applicationId, interviewer: interviewerId })
+      .populate('applicant')
+      .populate({
+        path: 'job',
+        populate: { path: 'company', select: 'companyCName' }
+      });
+    
     if (!application) return res.status(404).json({ message: 'No access or application not found' });
+    
     application.interviewerDecision = decision;
     application.status = decision;
     await application.save();
+    
+    // Send notification to applicant
+    if (application.applicant && application.applicant.email) {
+      const interviewer = await Interviewer.findById(interviewerId);
+      sendApplicationStatusUpdate(
+        application.applicant.email,
+        application.applicant.name,
+        application.job.title,
+        decision,
+        interviewer?.name || ''
+      );
+    }
+    
     res.json({ message: `Application ${decision} by interviewer` });
   } catch (error) {
     res.status(500).json({ message: error.message });

@@ -52,3 +52,4 @@ export const applicationAPI = {
 };
 
 export { interviewerAPI } from './api/interviewerAPI';
+export { jobSeekerAPI } from './api/jobSeekerAPI';

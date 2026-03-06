@@ -1,12 +1,10 @@
 const Job = require('../models/Job');
 const Application = require('../models/Application');
-const User = require('../models/User');
-const { sendNewJobNotification } = require('../services/emailService');
 
 // Create Job (Employer only)
 exports.createJob = async (req, res) => {
   try {
-    const { title, description, requirements, salary, location, jobType, category, experienceLevel, deadline, salaryMin, salaryMax } = req.body;
+    const { title, description, requirements, salary, location, jobType, category, experienceLevel, deadline, salaryMin, salaryMax, skills } = req.body;
 
     const job = new Job({
       title,
@@ -20,7 +18,8 @@ exports.createJob = async (req, res) => {
       jobType,
       category,
       experienceLevel,
-      deadline
+      deadline,
+      skills
     });
 
     await job.save();
@@ -30,6 +29,7 @@ exports.createJob = async (req, res) => {
       job
     });
   } catch (error) {
+    console.log(error);
     res.status(500).json({ message: error.message });
   }
 };
@@ -37,7 +37,7 @@ exports.createJob = async (req, res) => {
 // Get All Jobs with Advanced Filtering
 exports.getAllJobs = async (req, res) => {
   try {
-    const { location, jobType, category, salaryMin, salaryMax, experienceLevel } = req.query;
+    const { location, jobType, category, salaryMin, salaryMax, experienceLevel, skills: skillFilter } = req.query;
     
     let filter = { status: 'active' };
     
@@ -45,6 +45,15 @@ exports.getAllJobs = async (req, res) => {
     if (jobType) filter.jobType = jobType;
     if (category) filter.category = { $regex: category, $options: 'i' };
     if (experienceLevel) filter.experienceLevel = experienceLevel;
+    
+    if (skillFilter) {
+      const skillList = skillFilter.split(',').map(s => s.trim().toLowerCase()).filter(s => s);
+      if (skillList.length > 0) {
+        filter.$or = skillList.map(skill => ({
+          skills: { $regex: skill, $options: 'i' }
+        }));
+      }
+    }
     
     // Advanced salary filtering
     if (salaryMin || salaryMax) {
@@ -74,22 +83,57 @@ exports.getAllJobs = async (req, res) => {
       .populate('company', 'companyCName companyDescription website location')
       .sort({ postedDate: -1 });
 
-    // Check if user has applied for each job
     let jobsWithStatus = jobs;
     if (req.user) {
+      const User = require('../models/User');
+      const user = await User.findById(req.user.id);
+      
       jobsWithStatus = await Promise.all(
         jobs.map(async (job) => {
           const application = await Application.findOne({
             job: job._id,
             applicant: req.user.id
           });
+          
+          let skillMatchCount = 0;
+          let requirementMatchCount = 0;
+          
+          if (user && user.skills && job.skills) {
+            const userSkillsLower = user.skills.map(s => s.toLowerCase());
+            
+            skillMatchCount = job.skills.filter(skill => 
+              userSkillsLower.some(userSkill => 
+                userSkill.includes(skill.toLowerCase()) || skill.toLowerCase().includes(userSkill)
+              )
+            ).length;
+          }
+          
+          if (user && user.skills && job.requirements) {
+            const userSkillsLower = user.skills.map(s => s.toLowerCase());
+            
+            requirementMatchCount = job.requirements.filter(req => 
+              userSkillsLower.some(userSkill => 
+                userSkill.includes(req.toLowerCase()) || req.toLowerCase().includes(userSkill)
+              )
+            ).length;
+          }
+          
+          const totalMatchCount = skillMatchCount + requirementMatchCount;
+          
           return {
             ...job.toObject(),
             isApplied: !!application,
-            applicationStatus: application ? application.status : null
+            applicationStatus: application ? application.status : null,
+            skillMatchCount: totalMatchCount,
+            skillOnlyMatchCount: skillMatchCount,
+            requirementMatchCount: requirementMatchCount
           };
         })
       );
+      
+      if (req.query.sortBySkill === 'true' && user && user.skills) {
+        jobsWithStatus.sort((a, b) => b.skillMatchCount - a.skillMatchCount);
+      }
     }
 
     res.json(jobsWithStatus);
@@ -154,7 +198,7 @@ exports.updateJob = async (req, res) => {
       return res.status(403).json({ message: 'Not authorized to update this job' });
     }
 
-    const { title, description, requirements, salary, location, jobType, category, experienceLevel, status } = req.body;
+    const { title, description, requirements, salary, location, jobType, category, experienceLevel, status, skills } = req.body;
 
     if (title) job.title = title;
     if (description) job.description = description;
@@ -165,6 +209,7 @@ exports.updateJob = async (req, res) => {
     if (category) job.category = category;
     if (experienceLevel) job.experienceLevel = experienceLevel;
     if (status) job.status = status;
+    if (skills) job.skills = skills;
 
     await job.save();
 

@@ -36,13 +36,14 @@ const jobSchema = new mongoose.Schema({
   },
   category: {
     type: String,
-    required: true
+    // required: true
   },
   experienceLevel: {
     type: String,
     enum: ['Entry', 'Mid', 'Senior'],
     required: true
   },
+  skills: [String],
   applications: [{
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Application'
