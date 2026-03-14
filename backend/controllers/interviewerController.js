@@ -9,6 +9,8 @@ const { sendInterviewerAssignedNotification, sendApplicationStatusUpdate } = req
 exports.register = async (req, res) => {
   try {
     const { name, email, password, phone, registeredBy } = req.body;
+    console.log('Registering interviewer:', { name, email, registeredBy: registeredBy || req.user?.id });
+    
     let interviewer = await Interviewer.findOne({ email });
     if (interviewer) {
       return res.status(400).json({ message: 'Interviewer already exists' });
@@ -20,9 +22,10 @@ exports.register = async (req, res) => {
       email, 
       password: hashedPassword, 
       phone,
-      registeredBy: registeredBy || req.body.registeredBy
+      registeredBy: registeredBy || req.user?.id
     });
     await interviewer.save();
+    console.log('Interviewer registered successfully:', interviewer._id);
     res.status(201).json({ message: 'Interviewer registered', interviewer: { id: interviewer._id, name: interviewer.name, email: interviewer.email } });
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -150,9 +153,26 @@ exports.makeDecision = async (req, res) => {
     application.status = decision;
     await application.save();
     
-    // Send notification to applicant
-    if (application.applicant && application.applicant.email) {
+    // Create notification for applicant
+    try {
       const interviewer = await Interviewer.findById(interviewerId);
+      const notification = new Notification({
+        user: application.applicant._id,
+        title: decision === 'accepted' ? 'Congratulations! You are Selected' : 'Application Update',
+        message: decision === 'accepted' 
+          ? `Your application for ${application.job.title} has been selected by ${interviewer?.name || 'the interviewer'}`
+          : `Your application for ${application.job.title} has been reviewed. Unfortunately, you were not selected.`,
+        type: 'application',
+        relatedId: application._id
+      });
+      await notification.save();
+      console.log('Notification created for applicant:', application.applicant._id);
+    } catch (notifyError) {
+      console.error('Failed to create notification:', notifyError.message);
+    }
+    
+    // Send email notification to applicant
+    if (application.applicant && application.applicant.email) {
       sendApplicationStatusUpdate(
         application.applicant.email,
         application.applicant.name,

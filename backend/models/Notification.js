@@ -24,6 +24,10 @@ const notificationSchema = new mongoose.Schema({
     ref: 'Job'
   },
   jobTitle: String,
+  relatedId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Application'
+  },
   isRead: {
     type: Boolean,
     default: false

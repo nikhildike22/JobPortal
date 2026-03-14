@@ -176,3 +176,36 @@ exports.updateApplicationStatus = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
+
+// Get Application Status for a specific job
+exports.getApplicationStatus = async (req, res) => {
+  try {
+    const { jobId } = req.params;
+
+    const job = await Job.findById(jobId);
+    if (!job) {
+      return res.status(404).json({ message: 'Job not found' });
+    }
+
+    const application = await Application.findOne({
+      job: jobId,
+      applicant: req.user.id
+    });
+
+    if (!application) {
+      return res.json({
+        hasApplied: false,
+        applicationStatus: null
+      });
+    }
+
+    res.json({
+      hasApplied: true,
+      applicationStatus: application.status,
+      applicationId: application._id,
+      appliedDate: application.appliedDate
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};

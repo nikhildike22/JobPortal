@@ -225,20 +225,30 @@ exports.updateJob = async (req, res) => {
 // Delete Job
 exports.deleteJob = async (req, res) => {
   try {
+    console.log('Delete job called - params:', req.params, 'user:', req.user);
+    
     const job = await Job.findById(req.params.id);
     
     if (!job) {
       return res.status(404).json({ message: 'Job not found' });
     }
 
+    console.log('Job found:', job._id, 'company:', job.company, 'user.id:', req.user.id);
+
     if (job.company.toString() !== req.user.id) {
       return res.status(403).json({ message: 'Not authorized to delete this job' });
     }
 
+    // Delete all applications for this job first
+    const Application = require('../models/Application');
+    await Application.deleteMany({ job: req.params.id });
+
+    // Then delete the job
     await Job.findByIdAndDelete(req.params.id);
 
     res.json({ message: 'Job deleted successfully' });
   } catch (error) {
+    console.error('Delete job error:', error);
     res.status(500).json({ message: error.message });
   }
 };
