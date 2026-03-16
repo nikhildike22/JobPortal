@@ -47,6 +47,26 @@ const InterviewerApplicationsScreen: React.FC = () => {
     }
   };
 
+  const handleMakeDecisionDirect = async (applicationId: string, decision: 'accepted' | 'rejected') => {
+    console.log('=== Direct API Call ===');
+    console.log('Application ID:', applicationId);
+    console.log('Decision:', decision);
+    
+    setProcessingId(applicationId);
+    
+    try {
+      const response = await apiService.makeDecision(applicationId, decision);
+      console.log('API Response:', response);
+      Alert.alert('Success', decision === 'accepted' ? 'Candidate selected!' : 'Candidate rejected');
+      fetchApplications();
+    } catch (error: any) {
+      console.log('API Error:', error.message);
+      Alert.alert('Error', error.response?.data?.message || error.message || 'Failed');
+    } finally {
+      setProcessingId(null);
+    }
+  };
+
   const handleMakeDecision = (applicationId: string, decision: 'accepted' | 'rejected') => {
     Alert.alert(
       'Make Decision',
@@ -56,27 +76,29 @@ const InterviewerApplicationsScreen: React.FC = () => {
         {
           text: 'Confirm',
           onPress: async () => {
+            console.log('===== CONFIRM CLICKED =====');
+            console.log('Application ID:', applicationId);
+            console.log('Decision:', decision);
+            
+            setProcessingId(applicationId);
+            setDetailsModalVisible(false);
+            
+            console.log('Calling API...');
+            
             try {
-              setProcessingId(applicationId);
-              setDetailsModalVisible(false);
-              
               const response = await apiService.makeDecision(applicationId, decision);
-              console.log('Decision response:', response);
+              console.log('API Response success:', response);
               
               setTimeout(() => {
-                Alert.alert(
-                  'Success', 
-                  decision === 'accepted' 
-                    ? 'Candidate selected! The applicant has been notified.' 
-                    : 'Candidate rejected. The applicant has been notified.'
-                );
+                Alert.alert('Success', decision === 'accepted' ? 'Candidate selected!' : 'Candidate rejected');
               }, 500);
               
               setTimeout(() => {
                 fetchApplications();
               }, 1000);
             } catch (error: any) {
-              console.error('Error making decision:', error);
+              console.log('API Error caught:', error.message);
+              console.log('API Error response:', error.response?.data);
               Alert.alert('Error', error.response?.data?.message || error.message || 'Failed to make decision');
             } finally {
               setProcessingId(null);
@@ -181,6 +203,39 @@ const InterviewerApplicationsScreen: React.FC = () => {
             <Text style={styles.viewDetailsText}>View Details</Text>
           </TouchableOpacity>
         </View>
+
+        <View style={[styles.viewDetailsRow, { marginTop: 10 }]}>
+          {item.status !== 'accepted' && item.status !== 'rejected' && (
+            <View style={{ flexDirection: 'row', gap: 10, flex: 1 }}>
+              <TouchableOpacity 
+                style={[styles.viewDetailsButton, { backgroundColor: '#22c55e', flex: 1 }]}
+                onPress={() => handleMakeDecisionDirect(item._id, 'accepted')}
+              >
+                <Ionicons name="checkmark" size={16} color="#fff" />
+                <Text style={[styles.viewDetailsText, { color: '#fff' }]}>Select</Text>
+              </TouchableOpacity>
+              <TouchableOpacity 
+                style={[styles.viewDetailsButton, { backgroundColor: '#ef4444', flex: 1 }]}
+                onPress={() => handleMakeDecisionDirect(item._id, 'rejected')}
+              >
+                <Ionicons name="close" size={16} color="#fff" />
+                <Text style={[styles.viewDetailsText, { color: '#fff' }]}>Reject</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+          {item.status === 'accepted' && (
+            <View style={[styles.viewDetailsButton, { backgroundColor: '#22c55e', flex: 1 }]}>
+              <Ionicons name="checkmark-circle" size={16} color="#fff" />
+              <Text style={[styles.viewDetailsText, { color: '#fff' }]}>Selected</Text>
+            </View>
+          )}
+          {item.status === 'rejected' && (
+            <View style={[styles.viewDetailsButton, { backgroundColor: '#ef4444', flex: 1 }]}>
+              <Ionicons name="close-circle" size={16} color="#fff" />
+              <Text style={[styles.viewDetailsText, { color: '#fff' }]}>Rejected</Text>
+            </View>
+          )}
+        </View>
       </View>
     );
   };
@@ -280,10 +335,7 @@ const InterviewerApplicationsScreen: React.FC = () => {
                       <View style={styles.modalActions}>
                         <TouchableOpacity 
                           style={[styles.modalActionButton, styles.modalAcceptButton, { flex: 1 }]}
-                          onPress={() => {
-                            setDetailsModalVisible(false);
-                            handleMakeDecision(selectedApplication._id, 'accepted');
-                          }}
+                          onPress={() => handleMakeDecision(selectedApplication._id, 'accepted')}
                         >
                           <Ionicons name="checkmark-circle-outline" size={18} color="#fff" />
                           <Text style={styles.modalActionText}>Select Candidate</Text>
@@ -291,10 +343,7 @@ const InterviewerApplicationsScreen: React.FC = () => {
                         
                         <TouchableOpacity 
                           style={[styles.modalActionButton, styles.modalRejectButton, { flex: 1 }]}
-                          onPress={() => {
-                            setDetailsModalVisible(false);
-                            handleMakeDecision(selectedApplication._id, 'rejected');
-                          }}
+                          onPress={() => handleMakeDecision(selectedApplication._id, 'rejected')}
                         >
                           <Ionicons name="close-circle-outline" size={18} color="#fff" />
                           <Text style={styles.modalActionText}>Reject Candidate</Text>

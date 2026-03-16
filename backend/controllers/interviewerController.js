@@ -135,75 +135,60 @@ exports.getAllAssignedApplications = async (req, res) => {
 
 // Interviewer decision (accept/reject)
 exports.makeDecision = async (req, res) => {
+  console.log('=== makeDecision called ===');
   try {
     const interviewerId = req.user.id;
-    console.log('Interviewer ID from JWT:', interviewerId);
+    console.log('Interviewer ID:', interviewerId);
     const { applicationId, decision } = req.body;
-    console.log('Application ID:', applicationId, 'Decision:', decision);
+    console.log('Request - applicationId:', applicationId, 'decision:', decision);
     
-    if (!['accepted', 'rejected'].includes(decision)) return res.status(400).json({ message: 'Invalid decision' });
-    
-    const application = await Application.findOne({ _id: applicationId, interviewer: interviewerId })
-      .populate('applicant')
-      .populate({
-        path: 'job',
-        populate: { path: 'company', select: 'companyCName' }
-      });
-    
-    if (!application) {
-      console.log('Application not found or not assigned to this interviewer');
-      return res.status(404).json({ message: 'No access or application not found' });
+    if (!applicationId || !decision) {
+      return res.status(400).json({ message: 'Missing applicationId or decision' });
     }
     
-    console.log('Application found:', application._id);
-    console.log('Applicant:', application.applicant);
-    console.log('Applicant ID:', application.applicant._id);
+    if (!['accepted', 'rejected'].includes(decision)) {
+      return res.status(400).json({ message: 'Invalid decision' });
+    }
     
-    application.interviewerDecision = decision;
+    // Find application first
+    const application = await Application.findById(applicationId);
+    
+    if (!application) {
+      console.log('Application not found:', applicationId);
+      return res.status(404).json({ message: 'Application not found' });
+    }
+    
+    console.log('Found application - current status:', application.status);
+    console.log('Application interviewer:', application.interviewer);
+    
+    // Update status directly
     application.status = decision;
+    application.interviewerDecision = decision;
     await application.save();
+    
+    console.log('After save - new status:', application.status);
     
     // Create notification for applicant
     try {
-      const interviewer = await Interviewer.findById(interviewerId);
-      console.log('Interviewer:', interviewer?.name);
-      
-      const notificationData = {
-        user: application.applicant._id,
+      const notification = new Notification({
+        user: application.applicant,
         title: decision === 'accepted' ? 'Congratulations! You are Selected' : 'Application Update',
         message: decision === 'accepted' 
-          ? `Your application for ${application.job.title} at ${application.job.company?.companyCName || 'the company'} has been selected by ${interviewer?.name || 'the interviewer'}`
-          : `Your application for ${application.job.title} at ${application.job.company?.companyCName || 'the company'} has been reviewed. Unfortunately, you were not selected.`,
+          ? 'Your application has been selected!'
+          : 'Your application has been reviewed. Unfortunately, you were not selected.',
         type: decision === 'accepted' ? 'accepted' : 'rejected',
-        relatedId: application._id,
-        jobId: application.job._id,
-        jobTitle: application.job.title
-      };
-      
-      console.log('Creating notification with data:', notificationData);
-      
-      const notification = new Notification(notificationData);
+        relatedId: application._id
+      });
       await notification.save();
-      console.log('Notification created successfully with ID:', notification._id);
-      console.log('Notification user (should be applicant):', notification.user);
+      console.log('Notification created:', notification._id);
     } catch (notifyError) {
-      console.error('Failed to create notification:', notifyError.message, notifyError.stack);
+      console.error('Failed to create notification:', notifyError.message);
     }
     
-    // Send email notification to applicant
-    if (application.applicant && application.applicant.email) {
-      sendApplicationStatusUpdate(
-        application.applicant.email,
-        application.applicant.name,
-        application.job.title,
-        decision,
-        interviewer?.name || ''
-      );
-    }
-    
-    res.json({ message: `Application ${decision} by interviewer` });
+    // Return success
+    res.json({ message: `Application ${decision}`, status: application.status });
   } catch (error) {
-    console.error('Error in makeDecision:', error.message, error.stack);
+    console.error('Error in makeDecision:', error.message);
     res.status(500).json({ message: error.message });
   }
 };
