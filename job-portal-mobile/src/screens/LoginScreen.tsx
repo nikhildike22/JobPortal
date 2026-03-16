@@ -5,7 +5,6 @@ import {
   TextInput,
   TouchableOpacity,
   StyleSheet,
-  Alert,
   ScrollView,
   KeyboardAvoidingView,
   Platform,
@@ -16,12 +15,13 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { RootStackParamList } from '../navigation/AppNavigator';
+import { Colors, Spacing, BorderRadius, FontSize, FontWeight, Shadow } from '../theme';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 const LoginScreen: React.FC = () => {
   const navigation = useNavigation<NavigationProp>();
-  const { login, clearError } = useAuth();
+  const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -56,7 +56,6 @@ const LoginScreen: React.FC = () => {
 
   const handleLogin = useCallback(async () => {
     if (!validateForm()) return;
-
     setLoading(true);
     setError('');
     try {
@@ -67,8 +66,6 @@ const LoginScreen: React.FC = () => {
       setLoading(false);
     }
   }, [email, password, login, validateForm]);
-
-
 
   return (
     <KeyboardAvoidingView
@@ -83,7 +80,7 @@ const LoginScreen: React.FC = () => {
       >
         <View style={styles.header}>
           <View style={styles.logoContainer}>
-            <Ionicons name="briefcase" size={48} color="#fff" />
+            <Ionicons name="briefcase" size={48} color={Colors.text.inverse} />
           </View>
           <Text style={styles.title}>Welcome Back</Text>
           <Text style={styles.subtitle}>Sign in to your JobHub account</Text>
@@ -91,17 +88,17 @@ const LoginScreen: React.FC = () => {
 
         {error ? (
           <View style={styles.errorContainer}>
-            <Ionicons name="alert-circle" size={20} color="#dc2626" />
+            <Ionicons name="alert-circle" size={20} color={Colors.status.error} />
             <Text style={styles.errorText}>{error}</Text>
             <TouchableOpacity onPress={() => setError('')}>
-              <Ionicons name="close-circle" size={20} color="#dc2626" />
+              <Ionicons name="close-circle" size={20} color={Colors.status.error} />
             </TouchableOpacity>
           </View>
         ) : null}
 
         <View style={styles.form}>
           <View style={styles.inputContainer}>
-            <Ionicons name="mail-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+            <Ionicons name="mail-outline" size={20} color={Colors.input.icon} style={styles.inputIcon} />
             <TextInput
               style={styles.input}
               placeholder="Email Address"
@@ -110,21 +107,21 @@ const LoginScreen: React.FC = () => {
               keyboardType="email-address"
               autoCapitalize="none"
               autoCorrect={false}
-              placeholderTextColor="#9ca3af"
+              placeholderTextColor={Colors.input.placeholder}
               editable={!loading}
               returnKeyType="next"
             />
           </View>
 
           <View style={styles.inputContainer}>
-            <Ionicons name="lock-closed-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+            <Ionicons name="lock-closed-outline" size={20} color={Colors.input.icon} style={styles.inputIcon} />
             <TextInput
               style={styles.input}
               placeholder="Password"
               value={password}
               onChangeText={handlePasswordChange}
               secureTextEntry={!showPassword}
-              placeholderTextColor="#9ca3af"
+              placeholderTextColor={Colors.input.placeholder}
               editable={!loading}
               returnKeyType="done"
               onSubmitEditing={handleLogin}
@@ -137,7 +134,7 @@ const LoginScreen: React.FC = () => {
               <Ionicons
                 name={showPassword ? 'eye-off-outline' : 'eye-outline'}
                 size={20}
-                color="#9ca3af"
+                color={Colors.input.icon}
               />
             </TouchableOpacity>
           </View>
@@ -153,7 +150,7 @@ const LoginScreen: React.FC = () => {
             activeOpacity={0.8}
           >
             {loading ? (
-              <ActivityIndicator color="#fff" size="small" />
+              <ActivityIndicator color={Colors.text.inverse} size="small" />
             ) : (
               <Text style={styles.buttonText}>Sign In</Text>
             )}
@@ -184,162 +181,148 @@ const LoginScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#4f46e5',
+    backgroundColor: Colors.backgroundDark,
   },
   scrollContent: {
     flexGrow: 1,
     justifyContent: 'center',
-    padding: 20,
-    paddingBottom: 40,
+    paddingHorizontal: Spacing.xxl,
+    paddingVertical: Spacing.xxxl,
   },
   header: {
     alignItems: 'center',
-    marginBottom: 24,
+    marginBottom: Spacing.xxl,
   },
   logoContainer: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    width: 88,
+    height: 88,
+    borderRadius: BorderRadius.xxlg,
+    backgroundColor: 'rgba(79, 70, 229, 0.3)',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 16,
+    marginBottom: 20,
+    shadowColor: Colors.primary,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.3,
+    shadowRadius: 16,
+    elevation: 8,
   },
   title: {
-    fontSize: 32,
-    fontWeight: 'bold',
-    color: '#fff',
-    marginBottom: 8,
+    fontSize: FontSize.hero,
+    fontWeight: FontWeight.bold,
+    color: Colors.text.inverse,
+    marginBottom: Spacing.sm,
+    letterSpacing: -0.5,
   },
   subtitle: {
-    fontSize: 16,
-    color: '#c7d2fe',
+    fontSize: FontSize.lg,
+    color: Colors.text.quaternary,
+    textAlign: 'center',
   },
   errorContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#fef2f2',
-    padding: 12,
-    borderRadius: 8,
-    marginBottom: 16,
-    gap: 8,
+    backgroundColor: Colors.status.errorBg,
+    padding: Spacing.md,
+    borderRadius: BorderRadius.lg,
+    marginBottom: Spacing.xl,
+    gap: Spacing.sm,
+    borderWidth: 1,
+    borderColor: 'rgba(239, 68, 68, 0.2)',
   },
   errorText: {
     flex: 1,
-    color: '#dc2626',
-    fontSize: 14,
+    color: '#fca5a5',
+    fontSize: FontSize.md,
+    fontWeight: FontWeight.medium,
   },
   form: {
-    backgroundColor: '#fff',
-    borderRadius: 20,
-    padding: 24,
-    gap: 16,
+    backgroundColor: Colors.backgroundDark,
+    borderRadius: BorderRadius.xxlg,
+    padding: Spacing.xxl,
+    gap: Spacing.lg,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+    ...Shadow.lg,
   },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#f3f4f6',
-    borderRadius: 12,
-    paddingHorizontal: 12,
+    backgroundColor: Colors.interviewer.inputBg,
+    borderRadius: BorderRadius.lg,
+    paddingHorizontal: Spacing.lg,
+    borderWidth: 1,
+    borderColor: 'transparent',
   },
   inputIcon: {
-    marginRight: 8,
+    marginRight: Spacing.md,
   },
   input: {
     flex: 1,
-    paddingVertical: 14,
-    fontSize: 16,
-    color: '#111827',
+    paddingVertical: Spacing.lg,
+    fontSize: FontSize.lg,
+    color: Colors.text.inverse,
   },
   eyeButton: {
-    padding: 4,
+    padding: Spacing.xs,
   },
   forgotPassword: {
     alignSelf: 'flex-end',
+    marginTop: Spacing.xs,
   },
   forgotPasswordText: {
-    color: '#4f46e5',
-    fontSize: 14,
-    fontWeight: '500',
+    color: Colors.primaryLight,
+    fontSize: FontSize.md,
+    fontWeight: FontWeight.medium,
   },
   button: {
-    backgroundColor: '#4f46e5',
-    paddingVertical: 16,
-    borderRadius: 12,
+    backgroundColor: Colors.primary,
+    paddingVertical: Spacing.lg,
+    borderRadius: BorderRadius.lg,
     alignItems: 'center',
-    marginTop: 8,
+    marginTop: Spacing.md,
+    shadowColor: Colors.primary,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 4,
   },
   buttonDisabled: {
-    opacity: 0.7,
+    opacity: 0.6,
   },
   buttonText: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: '600',
-  },
-  divider: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginVertical: 8,
-  },
-  dividerLine: {
-    flex: 1,
-    height: 1,
-    backgroundColor: '#e5e7eb',
-  },
-  dividerText: {
-    color: '#9ca3af',
-    paddingHorizontal: 16,
-    fontSize: 12,
-    fontWeight: '500',
-  },
-  socialButtons: {
-    gap: 12,
-  },
-  socialButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 12,
-    borderRadius: 12,
-    gap: 8,
-  },
-  demoButton: {
-    backgroundColor: '#f3f4f6',
-    borderWidth: 1,
-    borderColor: '#e5e7eb',
-  },
-  socialButtonText: {
-    fontSize: 14,
-    fontWeight: '600',
+    color: Colors.text.inverse,
+    fontSize: FontSize.xl,
+    fontWeight: FontWeight.semibold,
+    letterSpacing: 0.3,
   },
   footer: {
     flexDirection: 'row',
     justifyContent: 'center',
-    marginTop: 24,
+    marginTop: Spacing.xxl,
   },
   footerText: {
-    color: '#c7d2fe',
-    fontSize: 14,
+    color: Colors.text.quaternary,
+    fontSize: FontSize.md,
   },
   linkText: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: '600',
+    color: Colors.primaryLight,
+    fontSize: FontSize.md,
+    fontWeight: FontWeight.semibold,
   },
   interviewerLink: {
     flexDirection: 'row',
     justifyContent: 'center',
-    marginTop: 16,
+    marginTop: Spacing.xl,
   },
   interviewerText: {
-    color: '#c7d2fe',
-    fontSize: 12,
+    color: Colors.text.tertiary,
+    fontSize: FontSize.sm,
   },
   interviewerLinkText: {
-    color: '#fff',
-    fontSize: 12,
-    fontWeight: '600',
+    color: Colors.primaryLight,
+    fontSize: FontSize.sm,
+    fontWeight: FontWeight.semibold,
     textDecorationLine: 'underline',
   },
 });

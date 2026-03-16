@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { View, Text, FlatList, TouchableOpacity, StyleSheet, ActivityIndicator, RefreshControl, Modal, Alert } from 'react-native';
-import { useNavigation, useIsFocused } from '@react-navigation/native';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 import { apiService } from '../services/api';
@@ -11,7 +11,6 @@ type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 const MyPostedJobsScreen: React.FC = () => {
   const navigation = useNavigation<NavigationProp>();
-  const isFocused = useIsFocused();
   const [jobs, setJobs] = useState<Job[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -32,11 +31,11 @@ const MyPostedJobsScreen: React.FC = () => {
     }
   }, []);
 
-  useEffect(() => {
-    if (isFocused) {
+  useFocusEffect(
+    useCallback(() => {
       fetchJobs();
-    }
-  }, [isFocused, fetchJobs]);
+    }, [fetchJobs])
+  );
 
   const handleDeleteJob = (jobId: string) => {
     setJobToDelete(jobId);
@@ -177,37 +176,112 @@ const MyPostedJobsScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f9fafb' },
-  loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  loadingText: { marginTop: 12, color: '#6b7280' },
-  listContent: { padding: 12 },
+  container: { flex: 1, backgroundColor: '#f1f5f9' },
+  loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#f1f5f9' },
+  loadingText: { marginTop: 14, color: '#64748b', fontSize: 15 },
+  listContent: { padding: 16, paddingTop: 8 },
   emptyListContent: { flexGrow: 1 },
-  jobCard: { backgroundColor: 'white', borderRadius: 12, padding: 16, marginBottom: 12, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4, elevation: 2 },
-  jobHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 12 },
-  jobIcon: { width: 48, height: 48, borderRadius: 12, backgroundColor: '#4f46e5', alignItems: 'center', justifyContent: 'center', marginRight: 12 },
-  jobIconText: { color: 'white', fontSize: 20, fontWeight: 'bold' },
+  jobCard: { 
+    backgroundColor: '#ffffff', 
+    borderRadius: 18, 
+    padding: 18, 
+    marginBottom: 14, 
+    shadowColor: '#000', 
+    shadowOffset: { width: 0, height: 2 }, 
+    shadowOpacity: 0.08, 
+    shadowRadius: 10, 
+    elevation: 3,
+    borderWidth: 1,
+    borderColor: '#f1f5f9',
+  },
+  jobHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 14 },
+  jobIcon: { 
+    width: 52, 
+    height: 52, 
+    borderRadius: 14, 
+    backgroundColor: '#4f46e5', 
+    alignItems: 'center', 
+    justifyContent: 'center', 
+    marginRight: 14,
+    shadowColor: '#4f46e5',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.25,
+    shadowRadius: 6,
+    elevation: 4,
+  },
+  jobIconText: { color: 'white', fontSize: 22, fontWeight: 'bold' },
   jobInfo: { flex: 1 },
-  jobTitle: { fontSize: 16, fontWeight: '600', color: '#111827', marginBottom: 4 },
-  jobCompany: { fontSize: 14, color: '#6b7280' },
-  jobDetails: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 12 },
-  detailRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  detailText: { fontSize: 13, color: '#6b7280' },
-  jobActions: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderTopWidth: 1, borderTopColor: '#f3f4f6', paddingTop: 12 },
-  applicationsButton: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#e0e7ff', paddingVertical: 8, paddingHorizontal: 12, borderRadius: 8 },
-  applicationsButtonText: { fontSize: 14, color: '#4f46e5', fontWeight: '500' },
-  deleteButton: { padding: 8 },
-  emptyContainer: { alignItems: 'center', paddingVertical: 60 },
-  emptyText: { fontSize: 18, color: '#6b7280', marginTop: 16 },
-  emptySubtext: { fontSize: 14, color: '#9ca3af', marginTop: 4 },
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center' },
-  modalContent: { backgroundColor: 'white', borderRadius: 12, padding: 24, width: '80%', maxWidth: 320 },
-  modalTitle: { fontSize: 18, fontWeight: '600', color: '#111827', marginBottom: 8 },
-  modalText: { fontSize: 14, color: '#6b7280', marginBottom: 20 },
+  jobTitle: { fontSize: 17, fontWeight: '700', color: '#1e293b', marginBottom: 5, letterSpacing: -0.3 },
+  jobCompany: { fontSize: 14, color: '#64748b', fontWeight: '500' },
+  jobDetails: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginBottom: 14 },
+  detailRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  detailText: { fontSize: 13, color: '#64748b', fontWeight: '500' },
+  jobActions: { 
+    flexDirection: 'row', 
+    justifyContent: 'space-between', 
+    alignItems: 'center', 
+    borderTopWidth: 1, 
+    borderTopColor: '#f1f5f9', 
+    paddingTop: 14 
+  },
+  applicationsButton: { 
+    flexDirection: 'row', 
+    alignItems: 'center', 
+    gap: 8, 
+    backgroundColor: '#eef2ff', 
+    paddingVertical: 10, 
+    paddingHorizontal: 14, 
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#e0e7ff',
+  },
+  applicationsButtonText: { fontSize: 14, color: '#4f46e5', fontWeight: '600' },
+  deleteButton: { 
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    backgroundColor: '#fef2f2',
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#fee2e2',
+  },
+  emptyContainer: { alignItems: 'center', paddingVertical: 80 },
+  emptyText: { fontSize: 18, color: '#64748b', marginTop: 18, fontWeight: '700', letterSpacing: -0.3 },
+  emptySubtext: { fontSize: 14, color: '#94a3b8', marginTop: 8 },
+  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', alignItems: 'center' },
+  modalContent: { 
+    backgroundColor: '#ffffff', 
+    borderRadius: 20, 
+    padding: 24, 
+    width: '85%', 
+    maxWidth: 340,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.2,
+    shadowRadius: 16,
+    elevation: 10,
+  },
+  modalTitle: { fontSize: 20, fontWeight: '700', color: '#1e293b', marginBottom: 10, letterSpacing: -0.3 },
+  modalText: { fontSize: 15, color: '#64748b', marginBottom: 24, lineHeight: 22 },
   modalButtons: { flexDirection: 'row', justifyContent: 'flex-end', gap: 12 },
-  modalCancelButton: { paddingVertical: 10, paddingHorizontal: 16, borderRadius: 8 },
-  modalCancelText: { fontSize: 14, color: '#6b7280', fontWeight: '500' },
-  modalDeleteButton: { paddingVertical: 10, paddingHorizontal: 16, borderRadius: 8, backgroundColor: '#dc2626' },
-  modalDeleteText: { fontSize: 14, color: 'white', fontWeight: '600' },
+  modalCancelButton: { 
+    paddingVertical: 12, 
+    paddingHorizontal: 20, 
+    borderRadius: 12,
+    backgroundColor: '#f1f5f9',
+  },
+  modalCancelText: { fontSize: 15, color: '#64748b', fontWeight: '600' },
+  modalDeleteButton: { 
+    paddingVertical: 12, 
+    paddingHorizontal: 20, 
+    borderRadius: 12, 
+    backgroundColor: '#dc2626',
+    shadowColor: '#dc2626',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  modalDeleteText: { fontSize: 15, color: '#ffffff', fontWeight: '700' },
 });
 
 export default MyPostedJobsScreen;

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { View, Text, FlatList, TouchableOpacity, StyleSheet, ActivityIndicator, Alert, RefreshControl, Modal, ScrollView } from 'react-native';
-import { useRoute, useNavigation, RouteProp } from '@react-navigation/native';
+import { useRoute, useNavigation, useFocusEffect, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 import { apiService } from '../services/api';
@@ -46,23 +46,41 @@ const ViewApplicationsScreen: React.FC = () => {
     }
   }, [jobId]);
 
-  const fetchInterviewers = async () => {
+  useEffect(() => {
+    if (selectedApplication && applications.length > 0) {
+      const updated = applications.find((a) => a._id === selectedApplication._id);
+      if (updated) {
+        setSelectedApplication(updated);
+      }
+    }
+  }, [applications, selectedApplication]);
+
+  const fetchInterviewers = useCallback(async () => {
     const userId = user?._id || (user as any)?.id;
-    console.log('ViewApplications - User ID for interviewers:', userId);
     if (!userId) return;
     try {
       const data = await apiService.getInterviewersByEmployer(userId);
-      console.log('ViewApplications - Interviewers fetched:', data?.length || 0);
       setInterviewers(data);
     } catch (error) {
       console.error('Error fetching interviewers:', error);
     }
-  };
+  }, [user]);
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchApplications();
+      fetchInterviewers();
+    }, [fetchApplications, fetchInterviewers])
+  );
 
   useEffect(() => {
-    fetchApplications();
-    fetchInterviewers();
-  }, [fetchApplications]);
+    if (selectedApplication && applications.length > 0) {
+      const updated = applications.find((a) => a._id === selectedApplication._id);
+      if (updated) {
+        setSelectedApplication(updated);
+      }
+    }
+  }, [applications, selectedApplication]);
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -111,7 +129,10 @@ const ViewApplicationsScreen: React.FC = () => {
       await apiService.assignInterviewer(selectedApplication._id, interviewerId);
       Alert.alert('Success', 'Interviewer assigned successfully');
       setAssignModalVisible(false);
-      fetchApplications();
+      setDetailModalVisible(false);
+      setTimeout(() => {
+        fetchApplications();
+      }, 300);
     } catch (error: any) {
       Alert.alert('Error', error.message || 'Failed to assign interviewer');
     } finally {

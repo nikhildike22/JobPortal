@@ -5,12 +5,13 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { RootStackParamList } from '../navigation/AppNavigator';
+import { Colors, Spacing, BorderRadius, FontSize, FontWeight, Shadow } from '../theme';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 const HomeScreen: React.FC = () => {
   const navigation = useNavigation<NavigationProp>();
-  const { user, isAuthenticated, isInterviewer, isEmployer } = useAuth();
+  const { user, isAuthenticated, isInterviewer } = useAuth();
 
   const handleLogin = () => navigation.navigate('Login');
   const handleRegister = () => navigation.navigate('Register');
@@ -50,14 +51,14 @@ const HomeScreen: React.FC = () => {
         
         <View style={styles.featureCard}>
           <View style={styles.iconContainer}>
-            <Ionicons name="checkmark-circle" size={32} color="#4f46e5" />
+            <Ionicons name="checkmark-circle" size={32} color={Colors.primary} />
           </View>
           <Text style={styles.featureTitle}>Easy to Use</Text>
           <Text style={styles.featureDescription}>Simple and intuitive interface for job searching</Text>
         </View>
 
         <View style={styles.featureCard}>
-          <View style={styles.iconContainer}>
+          <View style={[styles.iconContainer, { backgroundColor: '#f3e8ff' }]}>
             <Ionicons name="people" size={32} color="#7c3aed" />
           </View>
           <Text style={styles.featureTitle}>Top Companies</Text>
@@ -65,8 +66,8 @@ const HomeScreen: React.FC = () => {
         </View>
 
         <View style={styles.featureCard}>
-          <View style={styles.iconContainer}>
-            <Ionicons name="globe" size={32} color="#059669" />
+          <View style={[styles.iconContainer, { backgroundColor: Colors.secondaryBg }]}>
+            <Ionicons name="globe" size={32} color={Colors.secondary} />
           </View>
           <Text style={styles.featureTitle}>Global Opportunities</Text>
           <Text style={styles.featureDescription}>Find jobs in your preferred location</Text>
@@ -98,37 +99,168 @@ const HomeScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f9fafb' },
+  container: { flex: 1, backgroundColor: Colors.background },
   heroSection: {
-    backgroundColor: '#4f46e5',
-    paddingVertical: 60,
-    paddingHorizontal: 20,
+    backgroundColor: Colors.backgroundDark,
+    paddingVertical: 56,
+    paddingHorizontal: Spacing.xxl,
+    borderBottomLeftRadius: 32,
+    borderBottomRightRadius: 32,
+    ...Shadow.lg,
   },
   heroContent: { alignItems: 'center' },
-  heroTitle: { fontSize: 32, fontWeight: 'bold', color: 'white', textAlign: 'center', marginBottom: 12 },
-  heroSubtitle: { fontSize: 18, color: '#c7d2fe', textAlign: 'center', marginBottom: 24 },
-  buttonContainer: { width: '100%', gap: 12 },
-  primaryButton: { backgroundColor: 'white', paddingVertical: 16, borderRadius: 12, alignItems: 'center' },
-  primaryButtonText: { color: '#4f46e5', fontSize: 18, fontWeight: '600' },
-  secondaryButton: { backgroundColor: '#3730a3', paddingVertical: 16, borderRadius: 12, alignItems: 'center', borderWidth: 2, borderColor: 'white/20' },
-  secondaryButtonText: { color: 'white', fontSize: 18, fontWeight: '600' },
-  interviewerButton: { backgroundColor: '#059669', paddingVertical: 14, borderRadius: 12, alignItems: 'center', borderWidth: 2, borderColor: 'white/20' },
-  interviewerButtonText: { color: 'white', fontSize: 16, fontWeight: '600' },
-  welcomeContainer: { alignItems: 'center', gap: 12 },
-  welcomeText: { fontSize: 20, color: 'white', fontWeight: '600' },
-  featuresSection: { padding: 20 },
-  sectionTitle: { fontSize: 24, fontWeight: 'bold', color: '#111827', textAlign: 'center', marginBottom: 24 },
-  featureCard: { backgroundColor: 'white', padding: 20, borderRadius: 16, marginBottom: 16, alignItems: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4, elevation: 3 },
-  iconContainer: { width: 64, height: 64, borderRadius: 16, backgroundColor: '#e0e7ff', alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
-  featureTitle: { fontSize: 18, fontWeight: '600', color: '#111827', marginBottom: 8 },
-  featureDescription: { fontSize: 14, color: '#6b7280', textAlign: 'center' },
-  ctaSection: { backgroundColor: '#4f46e5', padding: 30, alignItems: 'center' },
-  ctaTitle: { fontSize: 22, fontWeight: 'bold', color: 'white', marginBottom: 8 },
-  ctaSubtitle: { fontSize: 16, color: '#c7d2fe', marginBottom: 20 },
-  ctaButton: { backgroundColor: 'white', paddingVertical: 14, paddingHorizontal: 32, borderRadius: 12 },
-  ctaButtonText: { color: '#4f46e5', fontSize: 16, fontWeight: '600' },
-  footer: { padding: 20, alignItems: 'center' },
-  footerText: { color: '#6b7280', fontSize: 14 },
+  heroTitle: { 
+    fontSize: 30, 
+    fontWeight: FontWeight.extrabold, 
+    color: Colors.text.inverse, 
+    textAlign: 'center', 
+    marginBottom: Spacing.md,
+    letterSpacing: -0.8,
+  },
+  heroSubtitle: { 
+    fontSize: FontSize.xl, 
+    color: Colors.text.quaternary, 
+    textAlign: 'center', 
+    marginBottom: Spacing.xxl,
+    lineHeight: 24,
+  },
+  buttonContainer: { width: '100%', gap: Spacing.md },
+  primaryButton: { 
+    backgroundColor: Colors.primary, 
+    paddingVertical: Spacing.lg, 
+    borderRadius: BorderRadius.xl, 
+    alignItems: 'center',
+    shadowColor: Colors.primary,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.35,
+    shadowRadius: 12,
+    elevation: 6,
+  },
+  primaryButtonText: { 
+    color: Colors.text.inverse, 
+    fontSize: FontSize.xxl, 
+    fontWeight: FontWeight.bold,
+    letterSpacing: 0.3,
+  },
+  secondaryButton: { 
+    backgroundColor: 'rgba(255, 255, 255, 0.1)', 
+    paddingVertical: Spacing.lg, 
+    borderRadius: BorderRadius.xl, 
+    alignItems: 'center', 
+    borderWidth: 1.5, 
+    borderColor: 'rgba(255, 255, 255, 0.15)' 
+  },
+  secondaryButtonText: { 
+    color: Colors.text.inverse, 
+    fontSize: FontSize.xxl, 
+    fontWeight: FontWeight.bold 
+  },
+  interviewerButton: { 
+    backgroundColor: Colors.secondary, 
+    paddingVertical: Spacing.lg, 
+    borderRadius: BorderRadius.xl, 
+    alignItems: 'center', 
+    borderWidth: 1.5, 
+    borderColor: 'rgba(255, 255, 255, 0.1)',
+    shadowColor: Colors.secondary,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 3,
+  },
+  interviewerButtonText: { 
+    color: Colors.text.inverse, 
+    fontSize: FontSize.xl, 
+    fontWeight: FontWeight.semibold 
+  },
+  welcomeContainer: { alignItems: 'center', gap: Spacing.md },
+  welcomeText: { 
+    fontSize: FontSize.xxxl, 
+    color: Colors.text.inverse, 
+    fontWeight: FontWeight.bold,
+    letterSpacing: -0.3,
+  },
+  featuresSection: { padding: Spacing.xxl, paddingTop: Spacing.xxxl },
+  sectionTitle: { 
+    fontSize: FontSize.title, 
+    fontWeight: FontWeight.bold, 
+    color: Colors.text.primary, 
+    textAlign: 'center', 
+    marginBottom: Spacing.xxl,
+    letterSpacing: -0.5,
+  },
+  featureCard: { 
+    backgroundColor: Colors.surface, 
+    padding: Spacing.xxl, 
+    borderRadius: BorderRadius.xxl, 
+    marginBottom: Spacing.lg, 
+    alignItems: 'center',
+    ...Shadow.md,
+    borderWidth: 1,
+    borderColor: Colors.border.light,
+  },
+  iconContainer: { 
+    width: 72, 
+    height: 72, 
+    borderRadius: BorderRadius.xl, 
+    backgroundColor: Colors.primaryBg, 
+    alignItems: 'center', 
+    justifyContent: 'center', 
+    marginBottom: Spacing.md 
+  },
+  featureTitle: { 
+    fontSize: FontSize.xxl, 
+    fontWeight: FontWeight.bold, 
+    color: Colors.text.primary, 
+    marginBottom: Spacing.sm,
+    letterSpacing: -0.3,
+  },
+  featureDescription: { 
+    fontSize: FontSize.md, 
+    color: Colors.text.tertiary, 
+    textAlign: 'center',
+    lineHeight: 22,
+  },
+  ctaSection: { 
+    backgroundColor: Colors.backgroundDark, 
+    padding: Spacing.xxxl, 
+    alignItems: 'center',
+    marginTop: Spacing.sm,
+    borderTopLeftRadius: 32,
+    borderTopRightRadius: 32,
+  },
+  ctaTitle: { 
+    fontSize: FontSize.xxxl, 
+    fontWeight: FontWeight.bold, 
+    color: Colors.text.inverse, 
+    marginBottom: Spacing.sm,
+    letterSpacing: -0.3,
+  },
+  ctaSubtitle: { 
+    fontSize: FontSize.lg, 
+    color: Colors.text.quaternary, 
+    marginBottom: Spacing.xxl,
+    textAlign: 'center',
+  },
+  ctaButton: { 
+    backgroundColor: Colors.primary, 
+    paddingVertical: Spacing.lg, 
+    paddingHorizontal: 40, 
+    borderRadius: BorderRadius.lg,
+    shadowColor: Colors.primary,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  ctaButtonText: { 
+    color: Colors.text.inverse, 
+    fontSize: FontSize.xl, 
+    fontWeight: FontWeight.bold,
+    letterSpacing: 0.3,
+  },
+  footer: { padding: Spacing.xxl, alignItems: 'center', backgroundColor: Colors.background },
+  footerText: { color: Colors.text.quaternary, fontSize: FontSize.sm, fontWeight: FontWeight.medium },
 });
 
 export default HomeScreen;

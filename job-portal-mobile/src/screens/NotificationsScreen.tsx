@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { View, Text, FlatList, TouchableOpacity, StyleSheet, ActivityIndicator, Alert, RefreshControl } from 'react-native';
-import { useNavigation, useIsFocused } from '@react-navigation/native';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 import { apiService } from '../services/api';
@@ -11,7 +11,6 @@ type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 const NotificationsScreen: React.FC = () => {
   const navigation = useNavigation<NavigationProp>();
-  const isFocused = useIsFocused();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -30,11 +29,11 @@ const NotificationsScreen: React.FC = () => {
     }
   }, []);
 
-  useEffect(() => {
-    if (isFocused) {
+  useFocusEffect(
+    useCallback(() => {
       fetchNotifications();
-    }
-  }, [isFocused, fetchNotifications]);
+    }, [fetchNotifications])
+  );
 
   const handleMarkAsRead = async (notificationId: string) => {
     try {

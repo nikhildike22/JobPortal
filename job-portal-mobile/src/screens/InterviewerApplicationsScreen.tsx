@@ -1,17 +1,17 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { View, Text, FlatList, TouchableOpacity, StyleSheet, ActivityIndicator, Alert, RefreshControl, Modal, ScrollView, Linking } from 'react-native';
-import { useNavigation, useIsFocused } from '@react-navigation/native';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 import { apiService } from '../services/api';
 import { Application } from '../types';
 import { RootStackParamList } from '../navigation/AppNavigator';
+import { Colors, Spacing, BorderRadius, FontSize, FontWeight, Shadow } from '../theme';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 const InterviewerApplicationsScreen: React.FC = () => {
   const navigation = useNavigation<NavigationProp>();
-  const isFocused = useIsFocused();
   const [applications, setApplications] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -33,17 +33,17 @@ const InterviewerApplicationsScreen: React.FC = () => {
     }
   }, []);
 
-  useEffect(() => {
-    if (isFocused) {
+  useFocusEffect(
+    useCallback(() => {
       fetchApplications();
-    }
-  }, [isFocused, fetchApplications]);
+    }, [fetchApplications])
+  );
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'accepted': return '#059669';
-      case 'rejected': return '#dc2626';
-      default: return '#f59e0b';
+      case 'accepted': return Colors.status.success;
+      case 'rejected': return Colors.status.error;
+      default: return Colors.status.warning;
     }
   };
 
@@ -58,11 +58,26 @@ const InterviewerApplicationsScreen: React.FC = () => {
           onPress: async () => {
             try {
               setProcessingId(applicationId);
-              await apiService.makeDecision(applicationId, decision);
-              Alert.alert('Success', decision === 'accepted' ? 'Candidate selected!' : 'Candidate rejected');
-              fetchApplications();
+              setDetailsModalVisible(false);
+              
+              const response = await apiService.makeDecision(applicationId, decision);
+              console.log('Decision response:', response);
+              
+              setTimeout(() => {
+                Alert.alert(
+                  'Success', 
+                  decision === 'accepted' 
+                    ? 'Candidate selected! The applicant has been notified.' 
+                    : 'Candidate rejected. The applicant has been notified.'
+                );
+              }, 500);
+              
+              setTimeout(() => {
+                fetchApplications();
+              }, 1000);
             } catch (error: any) {
-              Alert.alert('Error', error.message || 'Failed to make decision');
+              console.error('Error making decision:', error);
+              Alert.alert('Error', error.response?.data?.message || error.message || 'Failed to make decision');
             } finally {
               setProcessingId(null);
             }
@@ -123,7 +138,7 @@ const InterviewerApplicationsScreen: React.FC = () => {
       <View style={styles.card}>
         <View style={styles.cardHeader}>
           <View style={styles.iconContainer}>
-            <Ionicons name="briefcase-outline" size={20} color="#4f46e5" />
+            <Ionicons name="briefcase-outline" size={20} color={Colors.primary} />
           </View>
           <View style={styles.headerInfo}>
             <Text style={styles.jobTitle}>{job.title}</Text>
@@ -162,7 +177,7 @@ const InterviewerApplicationsScreen: React.FC = () => {
             style={styles.viewDetailsButton}
             onPress={() => handleViewDetails(item)}
           >
-            <Ionicons name="eye-outline" size={16} color="#4f46e5" />
+            <Ionicons name="eye-outline" size={16} color={Colors.primary} />
             <Text style={styles.viewDetailsText}>View Details</Text>
           </TouchableOpacity>
         </View>
@@ -174,7 +189,7 @@ const InterviewerApplicationsScreen: React.FC = () => {
     return (
       <View style={styles.container}>
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#059669" />
+          <ActivityIndicator size="large" color={Colors.primary} />
           <Text style={styles.loadingText}>Loading assigned applications...</Text>
         </View>
       </View>
@@ -188,10 +203,10 @@ const InterviewerApplicationsScreen: React.FC = () => {
         renderItem={renderApplication}
         keyExtractor={(item) => item._id}
         contentContainerStyle={applications.length === 0 ? styles.emptyListContent : styles.listContent}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => fetchApplications(true)} colors={['#059669']} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => fetchApplications(true)} colors={[Colors.primary]} />}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Ionicons name="document-text-outline" size={64} color="#d1d5db" />
+            <Ionicons name="document-text-outline" size={64} color={Colors.border.dark} />
             <Text style={styles.emptyText}>No assigned applications</Text>
             <Text style={styles.emptySubtext}>Employers will assign applications to you</Text>
           </View>
@@ -210,7 +225,7 @@ const InterviewerApplicationsScreen: React.FC = () => {
               <View style={styles.modalHeader}>
                 <Text style={styles.modalTitle}>Applicant Details</Text>
                 <TouchableOpacity onPress={() => setDetailsModalVisible(false)}>
-                  <Ionicons name="close-circle" size={28} color="#6b7280" />
+                  <Ionicons name="close-circle" size={28} color={Colors.text.tertiary} />
                 </TouchableOpacity>
               </View>
 
@@ -256,12 +271,12 @@ const InterviewerApplicationsScreen: React.FC = () => {
                         style={styles.resumeButton}
                         onPress={() => Linking.openURL(applicant.resumeUrl!)}
                       >
-                        <Ionicons name="document-attach-outline" size={20} color="white" />
+                        <Ionicons name="document-attach-outline" size={20} color="#fff" />
                         <Text style={styles.resumeButtonText}>View Resume</Text>
                       </TouchableOpacity>
                     )}
 
-                    {selectedApplication.status !== 'accepted' && selectedApplication.status !== 'rejected' && (
+                    {selectedApplication.status !== 'accepted' && selectedApplication.status !== 'rejected' ? (
                       <View style={styles.modalActions}>
                         <TouchableOpacity 
                           style={[styles.modalActionButton, styles.modalAcceptButton, { flex: 1 }]}
@@ -270,7 +285,7 @@ const InterviewerApplicationsScreen: React.FC = () => {
                             handleMakeDecision(selectedApplication._id, 'accepted');
                           }}
                         >
-                          <Ionicons name="checkmark-circle-outline" size={18} color="white" />
+                          <Ionicons name="checkmark-circle-outline" size={18} color="#fff" />
                           <Text style={styles.modalActionText}>Select Candidate</Text>
                         </TouchableOpacity>
                         
@@ -281,9 +296,20 @@ const InterviewerApplicationsScreen: React.FC = () => {
                             handleMakeDecision(selectedApplication._id, 'rejected');
                           }}
                         >
-                          <Ionicons name="close-circle-outline" size={18} color="white" />
+                          <Ionicons name="close-circle-outline" size={18} color="#fff" />
                           <Text style={styles.modalActionText}>Reject Candidate</Text>
                         </TouchableOpacity>
+                      </View>
+                    ) : (
+                      <View style={[styles.modalActions, { backgroundColor: selectedApplication.status === 'accepted' ? '#ecfdf5' : '#fef2f2', borderRadius: 12, padding: 16 }]}>
+                        <Ionicons 
+                          name={selectedApplication.status === 'accepted' ? 'checkmark-circle' : 'close-circle'} 
+                          size={24} 
+                          color={selectedApplication.status === 'accepted' ? '#059669' : '#dc2626'} 
+                        />
+                        <Text style={[styles.modalActionText, { color: selectedApplication.status === 'accepted' ? '#059669' : '#dc2626' }]}>
+                          {selectedApplication.status === 'accepted' ? 'Candidate Selected' : 'Candidate Rejected'}
+                        </Text>
                       </View>
                     )}
                   </>
@@ -298,63 +324,120 @@ const InterviewerApplicationsScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f9fafb' },
-  loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  loadingText: { marginTop: 12, color: '#6b7280' },
-  listContent: { padding: 12 },
+  container: { flex: 1, backgroundColor: Colors.background },
+  loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: Colors.background },
+  loadingText: { marginTop: Spacing.md, color: Colors.text.tertiary, fontSize: FontSize.lg },
+  listContent: { padding: Spacing.lg, paddingTop: Spacing.sm },
   emptyListContent: { flexGrow: 1 },
-  card: { backgroundColor: 'white', borderRadius: 12, padding: 16, marginBottom: 12, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4, elevation: 2 },
+  card: { 
+    backgroundColor: Colors.surface, 
+    borderRadius: BorderRadius.xl, 
+    padding: Spacing.lg, 
+    marginBottom: Spacing.md, 
+    ...Shadow.md,
+    borderWidth: 1,
+    borderColor: Colors.border.light,
+  },
   cardHeader: { flexDirection: 'row', alignItems: 'center' },
-  iconContainer: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#e0e7ff', alignItems: 'center', justifyContent: 'center', marginRight: 12 },
+  iconContainer: { 
+    width: 48, 
+    height: 48, 
+    borderRadius: BorderRadius.lg, 
+    backgroundColor: Colors.primaryBg, 
+    alignItems: 'center', 
+    justifyContent: 'center', 
+    marginRight: Spacing.md,
+    borderWidth: 1,
+    borderColor: Colors.primaryBorder,
+  },
   headerInfo: { flex: 1 },
-  jobTitle: { fontSize: 16, fontWeight: '600', color: '#111827', marginBottom: 2 },
-  companyName: { fontSize: 13, color: '#6b7280' },
-  statusBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
-  statusText: { fontSize: 12, fontWeight: '600' },
-  divider: { height: 1, backgroundColor: '#f3f4f6', marginVertical: 12 },
+  jobTitle: { fontSize: FontSize.xl, fontWeight: FontWeight.semibold, color: Colors.text.primary, marginBottom: Spacing.xs, letterSpacing: -0.2 },
+  companyName: { fontSize: FontSize.sm, color: Colors.text.tertiary },
+  statusBadge: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, borderRadius: BorderRadius.md },
+  statusText: { fontSize: FontSize.xs, fontWeight: FontWeight.bold },
+  divider: { height: 1, backgroundColor: Colors.border.light, marginVertical: Spacing.md },
   applicantSection: {},
-  sectionTitle: { fontSize: 14, fontWeight: '600', color: '#6b7280', marginBottom: 8 },
+  sectionTitle: { fontSize: FontSize.sm, fontWeight: FontWeight.semibold, color: Colors.text.tertiary, marginBottom: Spacing.sm, textTransform: 'uppercase', letterSpacing: 0.5 },
   applicantRow: { flexDirection: 'row', alignItems: 'center' },
-  applicantIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#059669', alignItems: 'center', justifyContent: 'center', marginRight: 10 },
-  applicantIconText: { color: 'white', fontSize: 16, fontWeight: 'bold' },
+  applicantIcon: { 
+    width: 44, 
+    height: 44, 
+    borderRadius: 22, 
+    backgroundColor: Colors.primary, 
+    alignItems: 'center', 
+    justifyContent: 'center', 
+    marginRight: Spacing.sm 
+  },
+  applicantIconText: { color: Colors.text.inverse, fontSize: FontSize.xl, fontWeight: FontWeight.bold },
   applicantInfo: { flex: 1 },
-  applicantName: { fontSize: 15, fontWeight: '500', color: '#111827' },
-  applicantEmail: { fontSize: 13, color: '#6b7280' },
-  cardFooter: { marginTop: 12 },
-  dateText: { fontSize: 12, color: '#9ca3af' },
-  actionButtons: { flexDirection: 'row', gap: 12, marginTop: 12 },
-  topActionButtons: { flexDirection: 'row', gap: 12, marginTop: 12 },
-  actionButton: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10, borderRadius: 8 },
-  actionButtonDisabled: { opacity: 0.6 },
-  acceptButton: { backgroundColor: '#059669' },
-  rejectButton: { backgroundColor: '#dc2626' },
-  actionButtonText: { color: 'white', fontWeight: '600', fontSize: 14 },
-  emptyContainer: { alignItems: 'center', paddingVertical: 60 },
-  emptyText: { fontSize: 18, color: '#6b7280', marginTop: 16 },
-  emptySubtext: { fontSize: 14, color: '#9ca3af', marginTop: 4 },
-  viewDetailsRow: { marginTop: 8 },
-  viewDetailsButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 8 },
-  viewDetailsText: { color: '#4f46e5', fontWeight: '600', fontSize: 14 },
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
-  modalContent: { backgroundColor: 'white', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, maxHeight: '85%' },
-  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
-  modalTitle: { fontSize: 20, fontWeight: 'bold', color: '#111827' },
-  modalSection: { marginBottom: 20 },
-  modalSectionTitle: { fontSize: 14, fontWeight: '600', color: '#6b7280', marginBottom: 8, textTransform: 'uppercase' },
-  modalText: { fontSize: 16, color: '#111827', marginBottom: 4 },
-  modalSubtext: { fontSize: 14, color: '#6b7280' },
-  modalLabel: { fontSize: 14, color: '#6b7280', marginBottom: 4 },
-  modalValue: { color: '#111827', fontWeight: '500' },
-  skillsContainer: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  skillBadge: { backgroundColor: '#e0e7ff', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16 },
-  skillText: { color: '#4f46e5', fontSize: 13, fontWeight: '500' },
-  resumeButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#4f46e5', paddingVertical: 12, borderRadius: 8, marginBottom: 20 },
-  resumeButtonText: { color: 'white', fontWeight: '600', fontSize: 15 },
-  modalActions: { flexDirection: 'row', gap: 12, marginTop: 8 },
-  modalActionButton: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 12, borderRadius: 8 },
-  modalAcceptButton: { backgroundColor: '#059669' },
-  modalRejectButton: { backgroundColor: '#dc2626' },
-  modalActionText: { color: 'white', fontWeight: '600', fontSize: 15 },
+  applicantName: { fontSize: FontSize.lg, fontWeight: FontWeight.semibold, color: Colors.text.primary },
+  applicantEmail: { fontSize: FontSize.sm, color: Colors.text.tertiary },
+  cardFooter: { marginTop: Spacing.md },
+  dateText: { fontSize: FontSize.xs, color: Colors.text.quaternary },
+  viewDetailsRow: { marginTop: Spacing.sm },
+  viewDetailsButton: { 
+    flexDirection: 'row', 
+    alignItems: 'center', 
+    justifyContent: 'center', 
+    gap: Spacing.xs, 
+    paddingVertical: Spacing.sm 
+  },
+  viewDetailsText: { color: Colors.primary, fontWeight: FontWeight.semibold, fontSize: FontSize.sm },
+  emptyContainer: { alignItems: 'center', paddingVertical: 80 },
+  emptyText: { fontSize: FontSize.xxl, color: Colors.text.tertiary, marginTop: Spacing.lg, fontWeight: FontWeight.semibold, letterSpacing: -0.3 },
+  emptySubtext: { fontSize: FontSize.md, color: Colors.text.quaternary, marginTop: Spacing.xs },
+  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
+  modalContent: { 
+    backgroundColor: Colors.surface, 
+    borderTopLeftRadius: BorderRadius.xxlg, 
+    borderTopRightRadius: BorderRadius.xxlg, 
+    padding: Spacing.xl, 
+    maxHeight: '85%',
+    ...Shadow.xl,
+  },
+  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.xl },
+  modalTitle: { fontSize: FontSize.xxxl, fontWeight: FontWeight.bold, color: Colors.text.primary, letterSpacing: -0.3 },
+  modalSection: { marginBottom: Spacing.xl },
+  modalSectionTitle: { fontSize: FontSize.sm, fontWeight: FontWeight.semibold, color: Colors.text.tertiary, marginBottom: Spacing.sm, textTransform: 'uppercase', letterSpacing: 0.5 },
+  modalText: { fontSize: FontSize.xl, color: Colors.text.primary, marginBottom: Spacing.xs },
+  modalSubtext: { fontSize: FontSize.md, color: Colors.text.tertiary },
+  modalLabel: { fontSize: FontSize.md, color: Colors.text.tertiary, marginBottom: Spacing.xs },
+  modalValue: { color: Colors.text.primary, fontWeight: FontWeight.semibold },
+  skillsContainer: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
+  skillBadge: { 
+    backgroundColor: Colors.primaryBg, 
+    paddingHorizontal: Spacing.md, 
+    paddingVertical: Spacing.xs, 
+    borderRadius: BorderRadius.full,
+    borderWidth: 1,
+    borderColor: Colors.primaryBorder,
+  },
+  skillText: { color: Colors.primary, fontSize: FontSize.sm, fontWeight: FontWeight.semibold },
+  resumeButton: { 
+    flexDirection: 'row', 
+    alignItems: 'center', 
+    justifyContent: 'center', 
+    gap: Spacing.sm, 
+    backgroundColor: Colors.primary, 
+    paddingVertical: Spacing.md, 
+    borderRadius: BorderRadius.lg, 
+    marginBottom: Spacing.xl,
+    ...Shadow.sm,
+  },
+  resumeButtonText: { color: Colors.text.inverse, fontWeight: FontWeight.semibold, fontSize: FontSize.lg },
+  modalActions: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.sm },
+  modalActionButton: { 
+    flex: 1, 
+    flexDirection: 'row', 
+    alignItems: 'center', 
+    justifyContent: 'center', 
+    gap: Spacing.xs, 
+    paddingVertical: Spacing.md, 
+    borderRadius: BorderRadius.lg 
+  },
+  modalAcceptButton: { backgroundColor: Colors.status.success, ...Shadow.sm },
+  modalRejectButton: { backgroundColor: Colors.status.error, ...Shadow.sm },
+  modalActionText: { color: Colors.text.inverse, fontWeight: FontWeight.semibold, fontSize: FontSize.lg },
 });
 
 export default InterviewerApplicationsScreen;

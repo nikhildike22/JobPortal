@@ -137,7 +137,10 @@ exports.getAllAssignedApplications = async (req, res) => {
 exports.makeDecision = async (req, res) => {
   try {
     const interviewerId = req.user.id;
+    console.log('Interviewer ID from JWT:', interviewerId);
     const { applicationId, decision } = req.body;
+    console.log('Application ID:', applicationId, 'Decision:', decision);
+    
     if (!['accepted', 'rejected'].includes(decision)) return res.status(400).json({ message: 'Invalid decision' });
     
     const application = await Application.findOne({ _id: applicationId, interviewer: interviewerId })
@@ -147,7 +150,14 @@ exports.makeDecision = async (req, res) => {
         populate: { path: 'company', select: 'companyCName' }
       });
     
-    if (!application) return res.status(404).json({ message: 'No access or application not found' });
+    if (!application) {
+      console.log('Application not found or not assigned to this interviewer');
+      return res.status(404).json({ message: 'No access or application not found' });
+    }
+    
+    console.log('Application found:', application._id);
+    console.log('Applicant:', application.applicant);
+    console.log('Applicant ID:', application.applicant._id);
     
     application.interviewerDecision = decision;
     application.status = decision;
@@ -156,19 +166,28 @@ exports.makeDecision = async (req, res) => {
     // Create notification for applicant
     try {
       const interviewer = await Interviewer.findById(interviewerId);
-      const notification = new Notification({
+      console.log('Interviewer:', interviewer?.name);
+      
+      const notificationData = {
         user: application.applicant._id,
         title: decision === 'accepted' ? 'Congratulations! You are Selected' : 'Application Update',
         message: decision === 'accepted' 
-          ? `Your application for ${application.job.title} has been selected by ${interviewer?.name || 'the interviewer'}`
-          : `Your application for ${application.job.title} has been reviewed. Unfortunately, you were not selected.`,
-        type: 'application',
-        relatedId: application._id
-      });
+          ? `Your application for ${application.job.title} at ${application.job.company?.companyCName || 'the company'} has been selected by ${interviewer?.name || 'the interviewer'}`
+          : `Your application for ${application.job.title} at ${application.job.company?.companyCName || 'the company'} has been reviewed. Unfortunately, you were not selected.`,
+        type: decision === 'accepted' ? 'accepted' : 'rejected',
+        relatedId: application._id,
+        jobId: application.job._id,
+        jobTitle: application.job.title
+      };
+      
+      console.log('Creating notification with data:', notificationData);
+      
+      const notification = new Notification(notificationData);
       await notification.save();
-      console.log('Notification created for applicant:', application.applicant._id);
+      console.log('Notification created successfully with ID:', notification._id);
+      console.log('Notification user (should be applicant):', notification.user);
     } catch (notifyError) {
-      console.error('Failed to create notification:', notifyError.message);
+      console.error('Failed to create notification:', notifyError.message, notifyError.stack);
     }
     
     // Send email notification to applicant
@@ -184,6 +203,7 @@ exports.makeDecision = async (req, res) => {
     
     res.json({ message: `Application ${decision} by interviewer` });
   } catch (error) {
+    console.error('Error in makeDecision:', error.message, error.stack);
     res.status(500).json({ message: error.message });
   }
 };

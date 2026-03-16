@@ -4,10 +4,13 @@ const Notification = require('../models/Notification');
 exports.getNotifications = async (req, res) => {
   try {
     const userId = req.user.id;
+    console.log('Fetching notifications for user:', userId);
     
     const notifications = await Notification.find({ user: userId })
       .sort({ createdAt: -1 })
       .limit(50);
+    
+    console.log('Found notifications:', notifications.length);
     
     const unreadCount = await Notification.countDocuments({ user: userId, isRead: false });
     

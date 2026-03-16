@@ -62,6 +62,7 @@ exports.applyJob = async (req, res) => {
 // Get User Applications
 exports.getUserApplications = async (req, res) => {
   try {
+    console.log('getUserApplications - User ID:', req.user.id);
     const applications = await Application.find({ applicant: req.user.id })
       .populate({
         path: 'job',
@@ -70,8 +71,14 @@ exports.getUserApplications = async (req, res) => {
           select: 'companyCName website location'
         }
       })
+      .populate('interviewer', 'name email')
       .sort({ appliedDate: -1 });
-
+    
+    console.log('getUserApplications - Found applications:', applications.length);
+    if (applications.length > 0) {
+      console.log('getUserApplications - First application status:', applications[0].status);
+    }
+    
     res.json(applications);
   } catch (error) {
     res.status(500).json({ message: error.message });

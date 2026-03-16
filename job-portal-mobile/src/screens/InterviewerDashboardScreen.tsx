@@ -5,6 +5,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { RootStackParamList } from '../navigation/AppNavigator';
+import { Colors, Spacing, BorderRadius, FontSize, FontWeight, Shadow } from '../theme';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -38,32 +39,32 @@ const InterviewerDashboardScreen: React.FC = () => {
 
       <View style={styles.menuContainer}>
         <TouchableOpacity style={styles.menuItem} onPress={() => navigation.navigate('InterviewerApplications')}>
-          <Ionicons name="document-text-outline" size={24} color="#059669" />
+          <Ionicons name="document-text-outline" size={24} color={Colors.primary} />
           <Text style={styles.menuText}>Assigned Applications</Text>
-          <Ionicons name="chevron-forward" size={20} color="#9ca3af" />
+          <Ionicons name="chevron-forward" size={20} color={Colors.text.quaternary} />
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.menuItem} onPress={() => navigation.navigate('Notifications')}>
-          <Ionicons name="notifications-outline" size={24} color="#059669" />
+          <Ionicons name="notifications-outline" size={24} color={Colors.primary} />
           <Text style={styles.menuText}>Notifications</Text>
-          <Ionicons name="chevron-forward" size={20} color="#9ca3af" />
+          <Ionicons name="chevron-forward" size={20} color={Colors.text.quaternary} />
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.menuItem} onPress={() => navigation.navigate('Settings')}>
-          <Ionicons name="settings-outline" size={24} color="#059669" />
+          <Ionicons name="settings-outline" size={24} color={Colors.primary} />
           <Text style={styles.menuText}>Settings</Text>
-          <Ionicons name="chevron-forward" size={20} color="#9ca3af" />
+          <Ionicons name="chevron-forward" size={20} color={Colors.text.quaternary} />
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.menuItem} onPress={() => navigation.navigate('Help')}>
-          <Ionicons name="help-circle-outline" size={24} color="#059669" />
+          <Ionicons name="help-circle-outline" size={24} color={Colors.primary} />
           <Text style={styles.menuText}>Help & Support</Text>
-          <Ionicons name="chevron-forward" size={20} color="#9ca3af" />
+          <Ionicons name="chevron-forward" size={20} color={Colors.text.quaternary} />
         </TouchableOpacity>
       </View>
 
       <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
-        <Ionicons name="log-out-outline" size={24} color="#dc2626" />
+        <Ionicons name="log-out-outline" size={24} color={Colors.status.error} />
         <Text style={styles.logoutText}>Logout</Text>
       </TouchableOpacity>
 
@@ -99,28 +100,119 @@ const InterviewerDashboardScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f9fafb' },
-  header: { backgroundColor: '#059669', padding: 24, alignItems: 'center' },
-  avatar: { width: 80, height: 80, borderRadius: 40, backgroundColor: '#047857', alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
-  avatarText: { color: 'white', fontSize: 32, fontWeight: 'bold' },
-  name: { fontSize: 22, fontWeight: 'bold', color: 'white', marginBottom: 4 },
-  email: { fontSize: 14, color: '#a7f3d0', marginBottom: 12 },
-  badge: { backgroundColor: '#047857', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 12 },
-  badgeText: { fontSize: 14, color: 'white', fontWeight: '500' },
-  menuContainer: { backgroundColor: 'white', marginTop: 8, paddingHorizontal: 16 },
-  menuItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: '#f3f4f6' },
-  menuText: { flex: 1, fontSize: 16, color: '#111827', marginLeft: 12 },
-  logoutButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: 'white', margin: 16, padding: 16, borderRadius: 12 },
-  logoutText: { fontSize: 16, color: '#dc2626', fontWeight: '600' },
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center' },
-  modalContent: { backgroundColor: 'white', borderRadius: 12, padding: 24, width: '80%', maxWidth: 320 },
-  modalTitle: { fontSize: 18, fontWeight: '600', color: '#111827', marginBottom: 8 },
-  modalText: { fontSize: 14, color: '#6b7280', marginBottom: 20 },
-  modalButtons: { flexDirection: 'row', justifyContent: 'flex-end', gap: 12 },
-  modalCancelButton: { paddingVertical: 10, paddingHorizontal: 16, borderRadius: 8 },
-  modalCancelText: { fontSize: 14, color: '#6b7280', fontWeight: '500' },
-  modalLogoutButton: { paddingVertical: 10, paddingHorizontal: 16, borderRadius: 8, backgroundColor: '#dc2626' },
-  modalLogoutText: { fontSize: 14, color: 'white', fontWeight: '600' },
+  container: { flex: 1, backgroundColor: Colors.background },
+  header: { 
+    backgroundColor: Colors.surface, 
+    padding: Spacing.xxl, 
+    alignItems: 'center', 
+    borderBottomWidth: 1, 
+    borderBottomColor: Colors.border.medium,
+    ...Shadow.sm,
+  },
+  avatar: { 
+    width: 88, 
+    height: 88, 
+    borderRadius: 28, 
+    backgroundColor: Colors.primary, 
+    alignItems: 'center', 
+    justifyContent: 'center', 
+    marginBottom: Spacing.md,
+    ...Shadow.md,
+  },
+  avatarText: { color: Colors.text.inverse, fontSize: 36, fontWeight: FontWeight.bold },
+  name: { fontSize: FontSize.xxxl, fontWeight: FontWeight.bold, color: Colors.text.primary, marginBottom: Spacing.xs, letterSpacing: -0.5 },
+  email: { fontSize: FontSize.md, color: Colors.text.tertiary, marginBottom: Spacing.md, fontWeight: FontWeight.medium },
+  badge: { 
+    backgroundColor: Colors.primaryBg, 
+    paddingHorizontal: Spacing.lg, 
+    paddingVertical: Spacing.sm, 
+    borderRadius: BorderRadius.full,
+    borderWidth: 1,
+    borderColor: Colors.primaryBorder,
+  },
+  badgeText: { fontSize: FontSize.md, color: Colors.primary, fontWeight: FontWeight.bold },
+  menuContainer: { 
+    backgroundColor: Colors.surface, 
+    marginTop: Spacing.md, 
+    paddingHorizontal: Spacing.lg,
+    borderRadius: BorderRadius.xl,
+    marginHorizontal: Spacing.md,
+    ...Shadow.md,
+    borderWidth: 1,
+    borderColor: Colors.border.light,
+  },
+  menuItem: { 
+    flexDirection: 'row', 
+    alignItems: 'center', 
+    paddingVertical: Spacing.lg, 
+    borderBottomWidth: 1, 
+    borderBottomColor: Colors.border.light 
+  },
+  menuText: { 
+    flex: 1, 
+    fontSize: FontSize.xl, 
+    color: Colors.text.primary, 
+    marginLeft: Spacing.md,
+    fontWeight: FontWeight.medium,
+    letterSpacing: -0.2,
+  },
+  logoutButton: { 
+    flexDirection: 'row', 
+    alignItems: 'center', 
+    justifyContent: 'center', 
+    gap: Spacing.sm, 
+    backgroundColor: Colors.surface, 
+    margin: Spacing.md, 
+    padding: Spacing.lg, 
+    borderRadius: BorderRadius.xl,
+    ...Shadow.md,
+    borderWidth: 1,
+    borderColor: Colors.border.light,
+  },
+  logoutText: { fontSize: FontSize.xl, color: Colors.status.error, fontWeight: FontWeight.bold, letterSpacing: -0.2 },
+  modalOverlay: { 
+    flex: 1, 
+    backgroundColor: 'rgba(0,0,0,0.6)', 
+    justifyContent: 'center', 
+    alignItems: 'center' 
+  },
+  modalContent: { 
+    backgroundColor: Colors.surface, 
+    borderRadius: BorderRadius.xxl, 
+    padding: Spacing.xxl, 
+    width: '85%', 
+    maxWidth: 340,
+    ...Shadow.xl,
+  },
+  modalTitle: { 
+    fontSize: FontSize.xxxl, 
+    fontWeight: FontWeight.bold, 
+    color: Colors.text.primary, 
+    marginBottom: Spacing.sm, 
+    letterSpacing: -0.3 
+  },
+  modalText: { 
+    fontSize: FontSize.lg, 
+    color: Colors.text.tertiary, 
+    marginBottom: Spacing.xxl,
+    lineHeight: 22,
+  },
+  modalButtons: { flexDirection: 'row', justifyContent: 'flex-end', gap: Spacing.md },
+  modalCancelButton: { 
+    paddingVertical: Spacing.md, 
+    paddingHorizontal: Spacing.xl, 
+    borderRadius: BorderRadius.lg,
+    backgroundColor: Colors.background,
+  },
+  modalCancelText: { fontSize: FontSize.lg, color: Colors.text.tertiary, fontWeight: FontWeight.semibold },
+  modalLogoutButton: { 
+    paddingVertical: Spacing.md, 
+    paddingHorizontal: Spacing.xl, 
+    borderRadius: BorderRadius.lg, 
+    backgroundColor: Colors.status.error,
+    ...Shadow.sm,
+  },
+  modalLogoutText: { fontSize: FontSize.lg, color: Colors.text.inverse, fontWeight: FontWeight.bold },
 });
 
 export default InterviewerDashboardScreen;

@@ -231,7 +231,9 @@ class ApiService {
   }
 
   async getJobById(id: string): Promise<Job> {
-    return this.handleResponse(this.api.get<Job>(`/jobs/${id}`));
+    return this.handleResponse(this.api.get<Job>(`/jobs/${id}`, { 
+      params: { _t: Date.now() } 
+    }));
   }
 
   async getCompanyJobs(): Promise<Job[]> {
@@ -282,7 +284,9 @@ class ApiService {
   }
 
   async getMyApplications(): Promise<Application[]> {
-    return this.handleResponse(this.api.get<Application[]>('/applications/user/applications'));
+    return this.handleResponse(this.api.get<Application[]>('/applications/user/applications', { 
+      params: { _t: Date.now() } 
+    }));
   }
 
   async getApplicationStatus(jobId: string): Promise<{ hasApplied: boolean; applicationStatus: string | null; applicationId?: string; appliedDate?: string }> {

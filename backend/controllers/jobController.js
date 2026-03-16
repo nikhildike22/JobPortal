@@ -156,10 +156,15 @@ exports.getJob = async (req, res) => {
     // Check if user has applied for this job
     let jobResponse = job.toObject();
     if (req.user) {
+      console.log('getJobById - Checking application for user:', req.user.id);
       const application = await Application.findOne({
         job: job._id,
         applicant: req.user.id
       });
+      console.log('getJobById - Application found:', application ? 'yes' : 'no');
+      if (application) {
+        console.log('getJobById - Application status:', application.status);
+      }
       jobResponse.isApplied = !!application;
       jobResponse.applicationStatus = application ? application.status : null;
     } else {

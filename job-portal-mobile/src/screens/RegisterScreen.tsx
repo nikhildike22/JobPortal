@@ -9,13 +9,13 @@ import {
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
-  Alert,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { RootStackParamList } from '../navigation/AppNavigator';
+import { Colors, Spacing, BorderRadius, FontSize, FontWeight, Shadow } from '../theme';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -83,7 +83,6 @@ const RegisterScreen: React.FC = () => {
 
   const handleRegister = useCallback(async () => {
     if (!validateForm()) return;
-
     setLoading(true);
     try {
       await register({
@@ -94,7 +93,7 @@ const RegisterScreen: React.FC = () => {
         phone: formData.phone.trim() || undefined,
       });
     } catch (err: any) {
-      Alert.alert('Registration Failed', err.message || 'Please try again.');
+      console.log('Registration error:', err.message);
     } finally {
       setLoading(false);
     }
@@ -117,7 +116,7 @@ const RegisterScreen: React.FC = () => {
     return (
       <View>
         <View style={[styles.inputContainer, error && styles.inputError]}>
-          {icon && <Ionicons name={icon} size={20} color="#9ca3af" style={styles.inputIcon} />}
+          {icon && <Ionicons name={icon} size={20} color={Colors.input.icon} style={styles.inputIcon} />}
           <TextInput
             style={styles.input}
             placeholder={placeholder}
@@ -125,7 +124,7 @@ const RegisterScreen: React.FC = () => {
             onChangeText={(text) => updateField(field, text)}
             keyboardType={keyboardType}
             secureTextEntry={secureTextEntry}
-            placeholderTextColor="#9ca3af"
+            placeholderTextColor={Colors.input.placeholder}
             autoCapitalize="none"
             autoCorrect={false}
             maxLength={maxLength}
@@ -139,7 +138,7 @@ const RegisterScreen: React.FC = () => {
               <Ionicons
                 name={showPassword ? 'eye-off-outline' : 'eye-outline'}
                 size={20}
-                color="#9ca3af"
+                color={Colors.input.icon}
               />
             </TouchableOpacity>
           )}
@@ -178,7 +177,7 @@ const RegisterScreen: React.FC = () => {
               <Ionicons
                 name="person"
                 size={24}
-                color={formData.userType === 'jobSeeker' ? '#fff' : '#4f46e5'}
+                color={formData.userType === 'jobSeeker' ? Colors.text.inverse : Colors.primary}
               />
               <Text
                 style={[
@@ -200,7 +199,7 @@ const RegisterScreen: React.FC = () => {
               <Ionicons
                 name="business"
                 size={24}
-                color={formData.userType === 'employer' ? '#fff' : '#059669'}
+                color={formData.userType === 'employer' ? Colors.text.inverse : Colors.secondary}
               />
               <Text
                 style={[
@@ -226,7 +225,7 @@ const RegisterScreen: React.FC = () => {
             activeOpacity={0.8}
           >
             {loading ? (
-              <ActivityIndicator color="#fff" size="small" />
+              <ActivityIndicator color={Colors.text.inverse} size="small" />
             ) : (
               <Text style={styles.buttonText}>Create Account</Text>
             )}
@@ -247,132 +246,145 @@ const RegisterScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#4f46e5',
+    backgroundColor: Colors.backgroundDark,
   },
   scrollContent: {
     flexGrow: 1,
     justifyContent: 'center',
-    padding: 20,
+    paddingHorizontal: Spacing.xxl,
+    paddingVertical: Spacing.xxl,
   },
   header: {
     alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: Spacing.xxl,
   },
   title: {
-    fontSize: 32,
-    fontWeight: 'bold',
-    color: '#fff',
-    marginBottom: 8,
+    fontSize: FontSize.hero,
+    fontWeight: FontWeight.bold,
+    color: Colors.text.inverse,
+    marginBottom: Spacing.sm,
+    letterSpacing: -0.5,
   },
   subtitle: {
-    fontSize: 16,
-    color: '#c7d2fe',
+    fontSize: FontSize.lg,
+    color: Colors.text.quaternary,
   },
   form: {
-    backgroundColor: '#fff',
-    borderRadius: 20,
-    padding: 24,
-    gap: 16,
+    backgroundColor: Colors.backgroundDark,
+    borderRadius: BorderRadius.xxlg,
+    padding: Spacing.xxl,
+    gap: Spacing.lg,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+    ...Shadow.lg,
   },
   sectionTitle: {
-    fontSize: 14,
-    color: '#6b7280',
-    fontWeight: '500',
-    marginBottom: 8,
+    fontSize: FontSize.md,
+    color: Colors.text.quaternary,
+    fontWeight: FontWeight.medium,
+    marginBottom: Spacing.sm,
+    marginLeft: Spacing.xs,
   },
   userTypeContainer: {
     flexDirection: 'row',
-    gap: 12,
+    gap: Spacing.md,
   },
   userTypeButton: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 14,
-    borderRadius: 12,
-    backgroundColor: '#f3f4f6',
+    paddingVertical: Spacing.lg,
+    borderRadius: BorderRadius.lg,
+    backgroundColor: Colors.interviewer.inputBg,
     borderWidth: 2,
-    borderColor: '#e5e7eb',
-    gap: 8,
+    borderColor: Colors.border.medium,
+    gap: Spacing.sm,
   },
   userTypeButtonActive: {
-    backgroundColor: '#4f46e5',
-    borderColor: '#4f46e5',
+    backgroundColor: Colors.primary,
+    borderColor: Colors.primary,
   },
   userTypeButtonActiveGreen: {
-    backgroundColor: '#059669',
-    borderColor: '#059669',
+    backgroundColor: Colors.secondary,
+    borderColor: Colors.secondary,
   },
   userTypeText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#4f46e5',
+    fontSize: FontSize.md,
+    fontWeight: FontWeight.semibold,
+    color: Colors.text.quaternary,
   },
   userTypeTextActive: {
-    color: '#fff',
+    color: Colors.text.inverse,
   },
   userTypeTextActiveGreen: {
-    color: '#fff',
+    color: Colors.text.inverse,
   },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#f3f4f6',
-    borderRadius: 12,
-    paddingHorizontal: 12,
+    backgroundColor: Colors.interviewer.inputBg,
+    borderRadius: BorderRadius.lg,
+    paddingHorizontal: Spacing.lg,
     borderWidth: 1,
     borderColor: 'transparent',
   },
   inputError: {
-    borderColor: '#dc2626',
+    borderColor: Colors.status.error,
   },
   inputIcon: {
-    marginRight: 8,
+    marginRight: Spacing.md,
   },
   input: {
     flex: 1,
-    paddingVertical: 14,
-    fontSize: 16,
-    color: '#111827',
+    paddingVertical: Spacing.lg,
+    fontSize: FontSize.lg,
+    color: Colors.text.inverse,
   },
   eyeButton: {
-    padding: 4,
+    padding: Spacing.xs,
   },
   errorText: {
-    color: '#dc2626',
-    fontSize: 12,
-    marginTop: 4,
-    marginLeft: 4,
+    color: '#fca5a5',
+    fontSize: FontSize.xs,
+    marginTop: Spacing.xs,
+    marginLeft: Spacing.xs,
+    fontWeight: FontWeight.medium,
   },
   button: {
-    backgroundColor: '#4f46e5',
-    paddingVertical: 16,
-    borderRadius: 12,
+    backgroundColor: Colors.primary,
+    paddingVertical: Spacing.lg,
+    borderRadius: BorderRadius.lg,
     alignItems: 'center',
-    marginTop: 8,
+    marginTop: Spacing.md,
+    shadowColor: Colors.primary,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 4,
   },
   buttonDisabled: {
-    opacity: 0.7,
+    opacity: 0.6,
   },
   buttonText: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: '600',
+    color: Colors.text.inverse,
+    fontSize: FontSize.xl,
+    fontWeight: FontWeight.semibold,
+    letterSpacing: 0.3,
   },
   footer: {
     flexDirection: 'row',
     justifyContent: 'center',
-    marginTop: 24,
+    marginTop: Spacing.xxl,
   },
   footerText: {
-    color: '#c7d2fe',
-    fontSize: 14,
+    color: Colors.text.quaternary,
+    fontSize: FontSize.md,
   },
   linkText: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: '600',
+    color: Colors.primaryLight,
+    fontSize: FontSize.md,
+    fontWeight: FontWeight.semibold,
   },
 });
 

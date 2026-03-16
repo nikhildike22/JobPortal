@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useCallback, useMemo } from 'react';
+import React, { useEffect, useRef, useCallback } from 'react';
 import { View, ActivityIndicator, StyleSheet, BackHandler, Text } from 'react-native';
 import { NavigationContainer, NavigationContainerRef, CommonActions } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -25,6 +25,7 @@ import InterviewerRegisterScreen from '../screens/InterviewerRegisterScreen';
 import InterviewerDashboardScreen from '../screens/InterviewerDashboardScreen';
 import JobDetailsScreen from '../screens/JobDetailsScreen';
 import AppliedJobsScreen from '../screens/AppliedJobsScreen';
+import { Colors, Shadow } from '../theme';
 
 export type RootStackParamList = {
   Main: undefined;
@@ -78,11 +79,33 @@ const TabNavigator: React.FC = () => {
           }
           return <Ionicons name={iconName} size={size} color={color} />;
         },
-        tabBarActiveTintColor: '#4f46e5',
-        tabBarInactiveTintColor: 'gray',
-        headerStyle: { backgroundColor: '#4f46e5' },
-        headerTintColor: 'white',
-        headerTitleStyle: { fontWeight: '600' },
+        tabBarActiveTintColor: Colors.tab.active,
+        tabBarInactiveTintColor: Colors.tab.inactive,
+        headerStyle: { 
+          backgroundColor: Colors.backgroundDark,
+          shadowColor: '#000',
+          shadowOffset: { width: 0, height: 2 },
+          shadowOpacity: 0.1,
+          shadowRadius: 4,
+          elevation: 4,
+        },
+        headerTintColor: Colors.text.inverse,
+        headerTitleStyle: { fontWeight: '600', fontSize: 18, letterSpacing: -0.3 },
+        headerShadowVisible: false,
+        tabBarStyle: {
+          backgroundColor: Colors.tab.background,
+          borderTopWidth: 1,
+          borderTopColor: Colors.tab.border,
+          paddingTop: 8,
+          paddingBottom: 8,
+          height: 68,
+          ...Shadow.lg,
+        },
+        tabBarLabelStyle: {
+          fontSize: 12,
+          fontWeight: '600',
+          marginTop: 4,
+        },
       })}
     >
       <Tab.Screen
@@ -119,11 +142,33 @@ const InterviewerTabNavigator: React.FC = () => {
           }
           return <Ionicons name={iconName} size={size} color={color} />;
         },
-        tabBarActiveTintColor: '#059669',
-        tabBarInactiveTintColor: 'gray',
-        headerStyle: { backgroundColor: '#059669' },
-        headerTintColor: 'white',
-        headerTitleStyle: { fontWeight: '600' },
+        tabBarActiveTintColor: Colors.primary,
+        tabBarInactiveTintColor: Colors.tab.inactive,
+        headerStyle: { 
+          backgroundColor: Colors.backgroundDark,
+          shadowColor: '#000',
+          shadowOffset: { width: 0, height: 2 },
+          shadowOpacity: 0.1,
+          shadowRadius: 4,
+          elevation: 4,
+        },
+        headerTintColor: Colors.text.inverse,
+        headerTitleStyle: { fontWeight: '600', fontSize: 18, letterSpacing: -0.3 },
+        headerShadowVisible: false,
+        tabBarStyle: {
+          backgroundColor: Colors.tab.background,
+          borderTopWidth: 1,
+          borderTopColor: Colors.tab.border,
+          paddingTop: 8,
+          paddingBottom: 8,
+          height: 68,
+          ...Shadow.lg,
+        },
+        tabBarLabelStyle: {
+          fontSize: 12,
+          fontWeight: '600',
+          marginTop: 4,
+        },
       })}
     >
       <InterviewerTab.Screen
@@ -177,13 +222,13 @@ const AppNavigator: React.FC = () => {
     headerBackTitleVisible: false,
   }), []);
 
-  const mainScreenOptions = useMemo(() => screenOptions('#4f46e5'), [screenOptions]);
-  const interviewerScreenOptions = useMemo(() => screenOptions('#059669'), [screenOptions]);
+  const mainScreenOptions = screenOptions(Colors.primary);
+  const interviewerScreenOptions = screenOptions(Colors.secondaryDark);
 
   if (authLoading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#4f46e5" />
+        <ActivityIndicator size="large" color={Colors.primary} />
         <Text style={styles.loadingText}>Loading...</Text>
       </View>
     );
@@ -317,12 +362,12 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#f9fafb',
+    backgroundColor: Colors.background,
   },
   loadingText: {
     marginTop: 12,
     fontSize: 16,
-    color: '#6b7280',
+    color: Colors.text.tertiary,
   },
 });
 

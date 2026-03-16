@@ -119,18 +119,18 @@ const PostJobScreen: React.FC = () => {
           ) : null}
           
           <View style={styles.inputContainer}>
-            <Ionicons name="briefcase-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+            <Ionicons name="briefcase-outline" size={20} color="#64748b" style={styles.inputIcon} />
             <TextInput
               style={styles.input}
               placeholder="Job Title *"
               value={formData.title}
               onChangeText={(value) => handleChange('title', value)}
-              placeholderTextColor="#9ca3af"
+              placeholderTextColor="#94a3b8"
             />
           </View>
 
           <View style={styles.inputContainer}>
-            <Ionicons name="document-text-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+            <Ionicons name="document-text-outline" size={20} color="#64748b" style={styles.inputIcon} />
             <TextInput
               style={[styles.input, styles.textArea]}
               placeholder="Job Description *"
@@ -138,40 +138,40 @@ const PostJobScreen: React.FC = () => {
               onChangeText={(value) => handleChange('description', value)}
               multiline
               numberOfLines={4}
-              placeholderTextColor="#9ca3af"
+              placeholderTextColor="#94a3b8"
             />
           </View>
 
           <View style={styles.inputContainer}>
-            <Ionicons name="list-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+            <Ionicons name="list-outline" size={20} color="#64748b" style={styles.inputIcon} />
             <TextInput
               style={styles.input}
               placeholder="Requirements (comma separated)"
               value={formData.requirements}
               onChangeText={(value) => handleChange('requirements', value)}
-              placeholderTextColor="#9ca3af"
+              placeholderTextColor="#94a3b8"
             />
           </View>
 
           <View style={styles.inputContainer}>
-            <Ionicons name="cash-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+            <Ionicons name="cash-outline" size={20} color="#64748b" style={styles.inputIcon} />
             <TextInput
               style={styles.input}
               placeholder="Salary (e.g., $50,000 - $70,000)"
               value={formData.salary}
               onChangeText={(value) => handleChange('salary', value)}
-              placeholderTextColor="#9ca3af"
+              placeholderTextColor="#94a3b8"
             />
           </View>
 
           <View style={styles.inputContainer}>
-            <Ionicons name="location-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+            <Ionicons name="location-outline" size={20} color="#64748b" style={styles.inputIcon} />
             <TextInput
               style={styles.input}
               placeholder="Location *"
               value={formData.location}
               onChangeText={(value) => handleChange('location', value)}
-              placeholderTextColor="#9ca3af"
+              placeholderTextColor="#94a3b8"
             />
           </View>
 
@@ -202,13 +202,13 @@ const PostJobScreen: React.FC = () => {
           </View>
 
           <View style={styles.inputContainer}>
-            <Ionicons name="code-slash-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+            <Ionicons name="code-slash-outline" size={20} color="#64748b" style={styles.inputIcon} />
             <TextInput
               style={styles.input}
               placeholder="Skills (comma separated)"
               value={formData.skills}
               onChangeText={(value) => handleChange('skills', value)}
-              placeholderTextColor="#9ca3af"
+              placeholderTextColor="#94a3b8"
             />
           </View>
 
@@ -227,29 +227,119 @@ const PostJobScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f9fafb' },
-  scrollContent: { padding: 16 },
-  form: { gap: 12 },
-  successMessage: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#ecfdf5', padding: 12, borderRadius: 8, borderWidth: 1, borderColor: '#059669' },
-  successText: { flex: 1, fontSize: 14, color: '#059669', fontWeight: '500' },
-  inputContainer: { flexDirection: 'row', alignItems: 'flex-start', backgroundColor: 'white', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8 },
-  inputIcon: { marginRight: 8, marginTop: 6 },
-  input: { flex: 1, paddingVertical: 8, fontSize: 16, color: '#111827' },
-  textArea: { minHeight: 80, textAlignVertical: 'top' },
-  label: { fontSize: 14, fontWeight: '600', color: '#374151', marginTop: 8, marginBottom: 4 },
-  chipContainer: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, backgroundColor: '#e5e7eb' },
-  chipActive: { backgroundColor: '#4f46e5' },
-  chipText: { fontSize: 14, color: '#6b7280' },
-  chipTextActive: { color: 'white' },
-  button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#4f46e5', paddingVertical: 16, borderRadius: 12, marginTop: 16 },
-  buttonDisabled: { opacity: 0.7 },
-  buttonText: { color: 'white', fontSize: 18, fontWeight: '600' },
-  accessDeniedContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
-  accessDeniedTitle: { fontSize: 22, fontWeight: 'bold', color: '#dc2626', marginTop: 16, marginBottom: 8 },
-  accessDeniedText: { fontSize: 16, color: '#6b7280', textAlign: 'center', marginBottom: 24 },
-  backButton: { backgroundColor: '#4f46e5', paddingVertical: 14, paddingHorizontal: 32, borderRadius: 12 },
-  backButtonText: { color: 'white', fontSize: 16, fontWeight: '600' },
+  container: { flex: 1, backgroundColor: '#f1f5f9' },
+  scrollContent: { padding: 20 },
+  form: { gap: 16 },
+  successMessage: { 
+    flexDirection: 'row', 
+    alignItems: 'center', 
+    gap: 10, 
+    backgroundColor: '#ecfdf5', 
+    padding: 14, 
+    borderRadius: 12, 
+    borderWidth: 1, 
+    borderColor: '#a7f3d0',
+    marginBottom: 8,
+  },
+  successText: { flex: 1, fontSize: 14, color: '#059669', fontWeight: '600' },
+  inputContainer: { 
+    flexDirection: 'row', 
+    alignItems: 'flex-start', 
+    backgroundColor: '#ffffff', 
+    borderRadius: 14, 
+    paddingHorizontal: 16, 
+    paddingVertical: 12,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 2,
+    elevation: 1,
+  },
+  inputIcon: { marginRight: 12, marginTop: 2 },
+  input: { flex: 1, paddingVertical: 2, fontSize: 15, color: '#1e293b' },
+  textArea: { minHeight: 100, textAlignVertical: 'top' },
+  label: { 
+    fontSize: 14, 
+    fontWeight: '600', 
+    color: '#475569', 
+    marginTop: 8, 
+    marginBottom: 8,
+    marginLeft: 4,
+    letterSpacing: -0.2,
+  },
+  chipContainer: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  chip: { 
+    paddingHorizontal: 18, 
+    paddingVertical: 10, 
+    borderRadius: 20, 
+    backgroundColor: '#ffffff',
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+  },
+  chipActive: { 
+    backgroundColor: '#4f46e5',
+    borderColor: '#4f46e5',
+  },
+  chipText: { fontSize: 14, color: '#64748b', fontWeight: '500' },
+  chipTextActive: { color: '#ffffff' },
+  button: { 
+    flexDirection: 'row', 
+    alignItems: 'center', 
+    justifyContent: 'center', 
+    gap: 10, 
+    backgroundColor: '#4f46e5', 
+    paddingVertical: 18, 
+    borderRadius: 14, 
+    marginTop: 20,
+    shadowColor: '#4f46e5',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  buttonDisabled: { opacity: 0.6 },
+  buttonText: { color: 'white', fontSize: 17, fontWeight: '700', letterSpacing: 0.3 },
+  accessDeniedContainer: { 
+    flex: 1, 
+    justifyContent: 'center', 
+    alignItems: 'center', 
+    padding: 24,
+    backgroundColor: '#f1f5f9',
+  },
+  accessDeniedTitle: { 
+    fontSize: 24, 
+    fontWeight: '800', 
+    color: '#dc2626', 
+    marginTop: 20, 
+    marginBottom: 12,
+    letterSpacing: -0.5,
+  },
+  accessDeniedText: { 
+    fontSize: 15, 
+    color: '#64748b', 
+    textAlign: 'center', 
+    marginBottom: 28,
+    lineHeight: 22,
+  },
+  backButton: { 
+    backgroundColor: '#4f46e5', 
+    paddingVertical: 16, 
+    paddingHorizontal: 36, 
+    borderRadius: 14,
+    shadowColor: '#4f46e5',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.25,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  backButtonText: { 
+    color: 'white', 
+    fontSize: 16, 
+    fontWeight: '700',
+    letterSpacing: 0.3,
+  },
 });
 
 export default PostJobScreen;
